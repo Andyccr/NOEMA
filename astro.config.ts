@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE ?? 'https://andyccr.github.io',
+  site: process.env.SITE ?? 'https://andyccr.com',
   base: process.env.BASE_PATH ?? '/NOEMA',
   trailingSlash: 'always',
   i18n: { defaultLocale: 'zh', locales: ['zh', 'en'], routing: { prefixDefaultLocale: false } },

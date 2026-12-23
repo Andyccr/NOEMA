@@ -48,7 +48,7 @@ export async function shareCard(result: Result, matches: Match[], lang: Lang): P
   c.fillText(joined, 80, 1338);
   c.fillStyle = '#525d7e';
   c.font = `400 25px ${sans}`;
-  c.fillText('andyccr.github.io/NOEMA', 80, 1394);
+  c.fillText('andyccr.com/NOEMA', 80, 1394);
 
   c.font = `400 24px ${sans}`;
   c.textAlign = 'center';
