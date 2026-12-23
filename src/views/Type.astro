@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import types from '../data/types.json';
+import { axes } from '../data/axes';
+import { familyOf } from '../data/families';
+import { nearestToCode } from '../lib/match';
+import type { Lang } from '../lib/types';
+import { vectorOf } from '../lib/vector';
+import { pick, url } from '../lib/url';
+const { lang, code } = Astro.props as { lang: Lang; code: string };
+const t = pick(lang);
+const [name, thesis] = (types as Record<string, Record<Lang, string[]>>)[code][lang];
+const core = axes.filter((a) => a.core);
+const side = core.map((a, i) => (a.letters![0] === code[i] ? 0 : 1));
+const shape = axes.map((_, i) => (i < 6 ? (side[i] ? 0.6 : -0.6) : 0));
+const family = familyOf(code);
+const near = nearestToCode(code, 3);
+---
+<Base lang={lang} path={`/types/${code.toLowerCase()}/`} title={`${code} ${name}`} description={thesis}>
+  <div class="wrap">
+    <section class="bio">
+      <div class="stack">
+        <p class="code">{code}</p>
+        <h1 style="font-size:clamp(2rem,4.6vw,3.3rem)">{name}</h1>
+        <p class="lead" style="color:inherit">{thesis}</p>
+        <p class="muted">{t('家族：', 'Family: ')}<a href={url(lang, `/types/#${family.key}`)}>{family.name[lang]}</a></p>
+      </div>
+      <div class="big-print"><Print values={shape} label={t(`${code} 的思纹`, `Thought print of ${code}`)} /></div>
+    </section>
+    <section class="section" style="padding-bottom:0">
+      <h2 style="margin-bottom:1.5rem">{t('六个字母的意思', 'What the letters mean')}</h2>
+      {core.map((a, i) => (
+        <div class="axis">
+          <div><h3>{a.letters![side[i]]}　{a.poles[side[i]][lang]}</h3><p class="muted">{a.question[lang]}</p></div>
+          <p>{a.read[side[i] ? 2 : 0][lang]}</p>
+        </div>
+      ))}
+    </section>
+    <section class="section" style="padding-bottom:0">
+      <h2>{t('核心维度最接近的哲学家', 'Nearest philosophers on the core dimensions')}</h2>
+      <p class="lead" style="margin-top:1rem">{t('只看六个核心维度的方向。你自己的匹配会用上全部九个维度和你的实际分数，所以可能不同。', 'Based only on the direction of the six core dimensions. Your own matches use all nine and your actual scores, so they may differ.')}</p>
+      <ul class="cards three">
+        {near.map((p) => <li><div style="width:9rem"><Print values={vectorOf(p)} /></div><h3><a href={url(lang, `/philosophers/${p.slug}/`)}>{p.name[lang]}</a></h3><p>{p.line[lang]}</p></li>)}
+      </ul>
+      <p style="margin-top:3rem"><a class="btn" href={url(lang, '/test/')}>{t('测测我的类型', 'Find my type')}</a></p>
+    </section>
+  </div>
+</Base>

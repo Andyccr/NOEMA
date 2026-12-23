@@ -1,0 +1,642 @@
+{
+ "MECDFI": {
+  "zh": [
+   "审慎的探究者",
+   "观察会纠正一幅物理图景，棘手的情形由结果来裁定，过去定下了选择，而一个人仍然能够在生活中追踪一种并非自己发明的意义。"
+  ],
+  "en": [
+   "Measured Inquirer",
+   "Observation corrects a physical picture, outcomes decide the hard cases, the past fixes the choice, and a single life can still track a meaning it did not invent."
+  ]
+ },
+ "MECDFC": {
+  "zh": [
+   "公民观察者",
+   "一个共同体靠观看去认识物理世界，依结果评判行为，并持守一种被发现、却并不属于任何成员的善。"
+  ],
+  "en": [
+   "Civic Observer",
+   "A community learns a physical world by looking, judges acts by their results, and keeps a discovered good that no member simply owns."
+  ]
+ },
+ "MECDCI": {
+  "zh": [
+   "结果的作者",
+   "在已经展开的原因之中，一个人仍然能自作一个目的，用观察来检验它，并愿意依它所产生的结果来评判它。"
+  ],
+  "en": [
+   "Outcome Author",
+   "Inside causes already under way, a person still authors a purpose, tests it by observation, and is willing to judge it by what it yields."
+  ]
+ },
+ "MECDCC": {
+  "zh": [
+   "合作的经验主义者",
+   "共同的目的在一个物质世界里被建造，受能被检验之物以及建造所生结果的指引。"
+  ],
+  "en": [
+   "Cooperative Empiricist",
+   "Shared purposes are built in a material world, guided by what can be checked and by the results the building produces."
+  ]
+ },
+ "MECLFI": {
+  "zh": [
+   "开放的自然主义者",
+   "物理世界由观察来探究，一个选择的未来尚未被关闭，而探究的意义是一个人能够找到的。"
+  ],
+  "en": [
+   "Open Naturalist",
+   "The physical world is investigated by observation, the future of a choice is not already closed, and the meaning of the inquiry is one a person can find."
+  ]
+ },
+ "MECLFC": {
+  "zh": [
+   "非强制的照管者",
+   "一个共同体能够经由共享的经验发现什么值得持守，而不把意志当作早已写就的剧本。"
+  ],
+  "en": [
+   "Unforced Steward",
+   "A community can discover, through shared experience, what is worth keeping, without treating the will as already scripted."
+  ]
+ },
+ "MECLCI": {
+  "zh": [
+   "实验中的自我",
+   "一个人在一个物理世界里写下生活的要旨，凭其果实来评判这份书写，也不把结局当作定数。"
+  ],
+  "en": [
+   "Experimental Self",
+   "A person writes the point of a life inside a physical world, judges the writing by its fruits, and does not treat the ending as fixed."
+  ]
+ },
+ "MECLCC": {
+  "zh": [
+   "实验的同行者",
+   "物质世界里的集体计划凭其果实得到证成，而且它们仍是人们本可以拒绝的计划。"
+  ],
+  "en": [
+   "Guild Experimenter",
+   "Collective projects in a material world are justified by their fruits, and they remain projects people could have refused."
+  ]
+ },
+ "MEDDFI": {
+  "zh": [
+   "受约束的见证者",
+   "一幅物理而因果的图景并不会取消对意义的寻找，也不会为每个结果看似更好的行为发放许可。"
+  ],
+  "en": [
+   "Bound Witness",
+   "A physical and causal picture does not cancel the search for a meaning, and it does not license every act whose results look better."
+  ]
+ },
+ "MEDDFC": {
+  "zh": [
+   "共同善的见证者",
+   "义务约束着一个靠观察认识物理世界的共同体，而这些义务是被发现的，不是被起草的。"
+  ],
+  "en": [
+   "Common-Good Witness",
+   "Duties bind a community that learns a physical world by observation, and those duties are found rather than drafted."
+  ]
+ },
+ "MEDDCI": {
+  "zh": [
+   "受义务约束的造作者",
+   "个人的目的在结果无法抹去的约束之下被做成，所处的物理秩序里，意志本来就会那样行动。"
+  ],
+  "en": [
+   "Duty-Bound Maker",
+   "A personal purpose is made under constraints that outcomes do not erase, in a physical order where the will was going to act as it did."
+  ]
+ },
+ "MEDDCC": {
+  "zh": [
+   "守规则的建设者",
+   "共同的实践在规则之下被建立，更好的结果并不能轻易废除这些规则；所处的世界被当作物理的、且在因果上有序的。"
+  ],
+  "en": [
+   "Rule-Keeping Builder",
+   "Shared practices are built under rules that a better result does not simply repeal, in a world taken to be physical and causally ordered."
+  ]
+ },
+ "MEDLFI": {
+  "zh": [
+   "自行选择的观察者",
+   "世界是物理的，有些行为仍被禁止，行动者本可以拒绝，而拒绝的意义有待被发现。"
+  ],
+  "en": [
+   "Self-Moving Observer",
+   "The world is physical, some acts stay forbidden, the agent could have refused, and the meaning of the refusal is there to be found."
+  ]
+ },
+ "MEDLFC": {
+  "zh": [
+   "自愿的保管者",
+   "一个共同体能够承担并非任何成员自行发明的义务，人能够真正地选择，而这些义务所关涉的世界是物理的。"
+  ],
+  "en": [
+   "Willing Custodian",
+   "A community can carry duties no member simply invented, persons can genuinely choose, and the world those duties concern is physical."
+  ]
+ },
+ "MEDLCI": {
+  "zh": [
+   "无脚本的匠人",
+   "一个目的可以被写成，有些行为仍属于禁区，而世界的物理叙事并没有替作者预先选好。"
+  ],
+  "en": [
+   "Unscripted Artisan",
+   "A purpose may be authored, some acts stay off-limits, and the physical story of the world has not already chosen for the author."
+  ]
+ },
+ "MEDLCC": {
+  "zh": [
+   "自愿的工程师",
+   "一种共同的生活仍能在物质条件之中被选择，而不让一个更好的结果消解掉每一项义务。"
+  ],
+  "en": [
+   "Voluntary Engineer",
+   "A joint life can still be chosen inside material conditions, without letting a better result dissolve every obligation."
+  ]
+ },
+ "MRCDFI": {
+  "zh": [
+   "演绎的自然主义者",
+   "理性能够触及物理世界的结构，结果评判行为，而一位探究者能够找到一种由论证协助揭示的意义。"
+  ],
+  "en": [
+   "Deductive Naturalist",
+   "Reason can reach the structure of a physical world, outcomes judge the act, and one inquirer can find a meaning argument helps to uncover."
+  ]
+ },
+ "MRCDFC": {
+  "zh": [
+   "公共推理者",
+   "公共的理由与后果指引一个共同体：它共享同一个物理世界，也共享一种并非单靠投票就能成立的意义。"
+  ],
+  "en": [
+   "Public Reasoner",
+   "Public reasons and consequences guide a community that shares one physical world and a meaning it does not merely vote into being."
+  ]
+ },
+ "MRCDCI": {
+  "zh": [
+   "建构的物质论者",
+   "论证理解物质世界，计划依其所产出者被评判，而意义仍是每个人自行建构的东西。"
+  ],
+  "en": [
+   "Constructive Materialist",
+   "Argument understands a material world, projects are judged by what they yield, and meaning remains something each person constructs."
+  ]
+ },
+ "MRCDCC": {
+  "zh": [
+   "参与设计的成员",
+   "共同的安排在物理世界里被推演出来，并依其结果被评判，同时明白这些目的都是被做成的。"
+  ],
+  "en": [
+   "Designing Member",
+   "Shared arrangements are reasoned out in a physical world and judged by their results, with the knowledge that the purposes are made."
+  ]
+ },
+ "MRCLFI": {
+  "zh": [
+   "未来开放的理性主义者",
+   "理性追踪一种物理秩序，一个人本可以另作选择，而这份努力所回应的，是一种并非它自己发明的意义。"
+  ],
+  "en": [
+   "Open-Future Rationalist",
+   "Reason tracks a physical order, a person could have done otherwise, and the effort answers to a meaning it does not invent."
+  ]
+ },
+ "MRCLFC": {
+  "zh": [
+   "以理相待的邻人",
+   "一个共同体所得到的理由多于偏好，未来保持开放，而它所寻求的善是论证能够显示出来的。"
+  ],
+  "en": [
+   "Reasoned Neighbor",
+   "A community is given reasons that are more than preferences, the future stays open, and the goods sought are ones argument can show."
+  ]
+ },
+ "MRCLCI": {
+  "zh": [
+   "自我奠基的心灵",
+   "一个自由的行动者凭理由为一个目的奠基，所处的世界是物理的，并准备依其结果来评判这个目的。"
+  ],
+  "en": [
+   "Self-Founding Mind",
+   "A free agent founds a purpose by reasons, inside a physical world, and is prepared to judge that purpose by its results."
+  ]
+ },
+ "MRCLCC": {
+  "zh": [
+   "目的的共作者",
+   "人们能够一起发明一个共同的目的，用理由和结果来证成它，而且仍然本可以拒绝它。"
+  ],
+  "en": [
+   "Co-Author of Ends",
+   "People can invent a common purpose together, justify it by reasons and results, and still have been able to refuse it."
+  ]
+ },
+ "MRDDFI": {
+  "zh": [
+   "必然性的学徒",
+   "必然性与理性描述一个物理世界，有些行为仍被禁止，而一个人仍然能够找到一种生活所要回应的东西。"
+  ],
+  "en": [
+   "Necessity’s Student",
+   "Necessity and reason describe a physical world, some acts remain forbidden, and a person can still find what a life answers to."
+  ]
+ },
+ "MRDDFC": {
+  "zh": [
+   "有序的同伴",
+   "一个共同体能够凭理性认识一种道德秩序；即使每个选择都有原因、善也并非被发明，这秩序依然具有约束力。"
+  ],
+  "en": [
+   "Ordered Companion",
+   "A community can know a moral order by reason, binding even where every choice has causes and the good is not invented."
+  ]
+ },
+ "MRDDCI": {
+  "zh": [
+   "守则的发明者",
+   "一个个人目的是在发明者并不自认为由自己发明的原则之下被发明出来的，所处的物理秩序里没有无因的行为。"
+  ],
+  "en": [
+   "Lawful Inventor",
+   "A personal purpose is invented under principles the inventor does not think they invented, in a physical order with no uncaused act."
+  ]
+ },
+ "MRDDCC": {
+  "zh": [
+   "有原则的规划者",
+   "一个共同体为自己的计划落笔，却仍服从于它无法靠愿望抹去的义务与原因。"
+  ],
+  "en": [
+   "Principled Planner",
+   "A community authors its projects and remains subject to duties and causes it cannot wish away."
+  ]
+ },
+ "MRDLFI": {
+  "zh": [
+   "自由探究的理性主义者",
+   "理性、开放的意志，以及一种本就值得寻找的意义，可以同属于物理世界里的一种生活。"
+  ],
+  "en": [
+   "Free Rational Inquirer",
+   "Reason, an open will, and a meaning already worth finding can belong to one life in a physical world."
+  ]
+ },
+ "MRDLFC": {
+  "zh": [
+   "协和的理性主义者",
+   "一个自由的共同体能够对义务负责，也对自己发现的善负责，而不只是对自己拟定的目的负责。"
+  ],
+  "en": [
+   "Concord Rationalist",
+   "A free community can be answerable to duties and to a good it discovers, not only to a purpose it drafts."
+  ]
+ },
+ "MRDLCI": {
+  "zh": [
+   "自主的造作者",
+   "目的是自己给定的，界限被看作多于偏好的东西，而在一个物理世界里，另一个行为曾是敞开的。"
+  ],
+  "en": [
+   "Sovereign Artificer",
+   "Ends are self-given, limits are treated as more than preferences, and another act was open in a physical world."
+  ]
+ },
+ "MRDLCC": {
+  "zh": [
+   "立约的同行者",
+   "同行者能够创立一种生活方式，仍可能本可以另作选择，也仍然亏欠那些结果无法取消的约束。"
+  ],
+  "en": [
+   "Chartered Associate",
+   "Associates can found a way of life, remain able to have done otherwise, and still owe constraints that results do not cancel."
+  ]
+ },
+ "IECDFI": {
+  "zh": [
+   "内在的经验主义者",
+   "经验检验一种比物质更厚实的实在，结果评判行为，而一个有原因的生活仍能寻求一种并非自己所写的意义。"
+  ],
+  "en": [
+   "Interior Empiricist",
+   "Experience tests a reality thicker than matter, outcomes judge the act, and a caused life can still seek a meaning it does not author."
+  ]
+ },
+ "IECDFC": {
+  "zh": [
+   "共享感受的守护者",
+   "一个共同体靠共同的留意去认识什么才重要，处在并非它选择的原因之下，处在并不只是物理的实在之中。"
+  ],
+  "en": [
+   "Shared Sensibility",
+   "A community learns what matters by attending together, under causes it did not choose, in a reality that is not only physical."
+  ]
+ },
+ "IECDCI": {
+  "zh": [
+   "经验的作者",
+   "一个目的从亲历的经验中被写成，凭其果实被评判，而不被还原为物理的账目。"
+  ],
+  "en": [
+   "Author of Experience",
+   "A purpose is authored from lived experience, judged by its fruits, and not reduced to the physical ledger."
+  ]
+ },
+ "IECDCC": {
+  "zh": [
+   "共同想象的参与者",
+   "共享的经验是一个共同体造出自身目的的地方，所处的实在比物质更厚实，历史也早已在进行。"
+  ],
+  "en": [
+   "Common Imagination",
+   "Shared experience is where a community makes its purposes, inside a reality thicker than matter and a history already under way."
+  ]
+ },
+ "IECLFI": {
+  "zh": [
+   "未立誓的寻求者",
+   "对一种超乎物理的实在的经验让未来保持敞开，而行为与所发现的意义，都依其所带来的东西被评判。"
+  ],
+  "en": [
+   "Unpledged Seeker",
+   "Experience of a more-than-physical reality keeps the future open, and both the act and a found meaning are judged by what they bring about."
+  ]
+ },
+ "IECLFC": {
+  "zh": [
+   "传统的自愿承担者",
+   "人们仍能选择一种在经验中发现的共同善，而他们所共享的实在并未被物理学穷尽。"
+  ],
+  "en": [
+   "Tradition’s Volunteer",
+   "People can still choose a common good they find in experience, and the reality they share is not exhausted by physics."
+  ]
+ },
+ "IECLCI": {
+  "zh": [
+   "意志的观念论者",
+   "意义从经验中被做成，依其结果来评判，也不被当作在此人行动之前就写好的脚本。"
+  ],
+  "en": [
+   "Volitional Idealist",
+   "Meaning is made from experience, counted by its results, and not treated as a script written before the person acted."
+  ]
+ },
+ "IECLCC": {
+  "zh": [
+   "无脚本的团体",
+   "一个团体可以自由地在经验中拟定自身的目的，也要对它自由所做之事的后果负责。"
+  ],
+  "en": [
+   "Unscripted Fellowship",
+   "A fellowship is free to compose its purposes in experience and answerable to the outcomes of what it freely does."
+  ]
+ },
+ "IEDDFI": {
+  "zh": [
+   "立誓的见证者",
+   "结果并不能推翻一条从经验中学到的义务，而意义是在物理描述所不能穷尽的深度中被寻求的。"
+  ],
+  "en": [
+   "Sworn Witness",
+   "Outcomes do not overrule a duty learned in experience, and a meaning is sought in a depth the physical description does not finish."
+  ]
+ },
+ "IEDDFC": {
+  "zh": [
+   "界限的守护者",
+   "当每个行为都置身于一个因果叙事、而实在又多于物质时，一条由经验显明的共同义务仍然具有约束力。"
+  ],
+  "en": [
+   "Keeper of Limits",
+   "A shared duty that experience discloses still binds when every act sits in a causal story and reality is more than matter."
+  ]
+ },
+ "IEDDCI": {
+  "zh": [
+   "受约束的构想者",
+   "一种个人意义在经验所能显示的界限之内被创造，而并不宣称意志逃脱了它的原因。"
+  ],
+  "en": [
+   "Bound Visionary",
+   "A personal meaning is created inside limits experience can show, without a claim that the will escaped its causes."
+  ]
+ },
+ "IEDDCC": {
+  "zh": [
+   "道德的建筑师",
+   "一个共同体可以发明自己的生活形式，却仍要面对那些在经验中学到、它无权废除的义务。"
+  ],
+  "en": [
+   "Moral Architect",
+   "A community may invent its form of life and still meet obligations, learned in experience, that it is not free to repeal."
+  ]
+ },
+ "IEDLFI": {
+  "zh": [
+   "受召而不受迫者",
+   "经验能够显示一条义务、一种超乎物理的实在，以及一种人本可以自由地追随或背弃的意义。"
+  ],
+  "en": [
+   "Called and Unforced",
+   "Experience can show a duty, a more-than-physical reality, and a meaning that a person was free to follow or betray."
+  ]
+ },
+ "IEDLFC": {
+  "zh": [
+   "立誓而仍自由者",
+   "一个共同体能够自由地站在它所发现的义务之下；这义务在经验中学到，且不可还原为物理之物。"
+  ],
+  "en": [
+   "Sworn and Free",
+   "A community can freely stand under a duty it finds, learned in experience and not reducible to the physical."
+  ]
+ },
+ "IEDLCI": {
+  "zh": [
+   "未来开放的构想者",
+   "一个目的可以在自由中被写成，受经验指教，却仍可能被一条作者并未取消的义务所禁止。"
+  ],
+  "en": [
+   "Open-Future Visionary",
+   "A purpose may be authored in freedom, instructed by experience, and still forbidden by a duty the author did not cancel."
+  ]
+ },
+ "IEDLCC": {
+  "zh": [
+   "盟约的制定者",
+   "一个共同体能够一起书写自己的生活，从经验中领受指教，且并不因此被免除义务。"
+  ],
+  "en": [
+   "Covenant Maker",
+   "A community can write its life together, take instruction from experience, and not be released from obligation."
+  ]
+ },
+ "IRCDFI": {
+  "zh": [
+   "理念的推算者",
+   "理性抵达单纯物理清单之外，结果裁定对错，而一个有原因的生活仍能发现自己是为了什么。"
+  ],
+  "en": [
+   "Ideal Calculator",
+   "Reason reaches past a merely physical inventory, outcomes decide the right, and a caused life can still find what it is for."
+  ]
+ },
+ "IRCDFC": {
+  "zh": [
+   "理性的保管人",
+   "一个共同体的诸种理由揭示一种理性能够把握的共同善，即使选择是被引起的，而且道德的工作由结果来承担。"
+  ],
+  "en": [
+   "Rational Custodian",
+   "A community’s reasons uncover a shared good that reason can grasp, even where choice is caused and results do the moral work."
+  ]
+ },
+ "IRCDCI": {
+  "zh": [
+   "体系的建造者",
+   "一个目的由论证来建构，由后果来评判，并被安置在一种终究并非物理的实在之中。"
+  ],
+  "en": [
+   "System Builder",
+   "A purpose is constructed by argument, judged by consequences, and set in a reality not finally physical."
+  ]
+ },
+ "IRCDCC": {
+  "zh": [
+   "理想的规划者",
+   "一个群体能够理性地设计自身的目的并计算结果，所处的实在并不被它仅仅当作运动中的物质。"
+  ],
+  "en": [
+   "Planner of Ideals",
+   "A people can rationally design its purposes and count the results, inside a reality it does not treat as only matter in motion."
+  ]
+ },
+ "IRCLFI": {
+  "zh": [
+   "自由的沉思者",
+   "理由通向一种被视为在物理学之外真实的善，意志本可以转身离去，而结果仍在检验这条道路。"
+  ],
+  "en": [
+   "Free Contemplative",
+   "Reasons lead toward a good taken to be real beyond physics, the will could have turned away, and outcomes still test the path."
+  ]
+ },
+ "IRCLFC": {
+  "zh": [
+   "自由秩序的维护者",
+   "同行者能够自由地追随一种理性所发现的共同善，而这条道路的价值便显现在它的结果之中。"
+  ],
+  "en": [
+   "Free Order",
+   "Associates can freely follow a common good that reason finds, and the worth of the path shows in its results."
+  ]
+ },
+ "IRCLCI": {
+  "zh": [
+   "自我立法的观念论者",
+   "一个目的由理由为自己立法，另一个行为曾是可能的，而这个目的仍向结果的检验敞开。"
+  ],
+  "en": [
+   "Self-Legislating Idealist",
+   "A purpose is legislated for oneself by reasons, another act was possible, and the purpose remains open to the test of results."
+  ]
+ },
+ "IRCLCC": {
+  "zh": [
+   "奠基的同仁",
+   "共同推理的人们有自由去确立一个共同的目标，并在后果不济时修改它。"
+  ],
+  "en": [
+   "Founding Colleague",
+   "Fellow reasoners are free to found a common aim and to revise it when the consequences fail."
+  ]
+ },
+ "IRDDFI": {
+  "zh": [
+   "必然的观念论者",
+   "理性在一种终究并非物理的实在中显明义务与意义，即使回应它们的意志是被引起的。"
+  ],
+  "en": [
+   "Necessity Idealist",
+   "Reason discloses duties and a meaning in a reality not finally physical, even if the will that answers them is caused."
+  ]
+ },
+ "IRDDFC": {
+  "zh": [
+   "形式的守护者",
+   "一个共同体能够认识一种理性的道德秩序，以及一种被发现的、因果的过去并不能使其成为可选项的善。"
+  ],
+  "en": [
+   "Guardian of Form",
+   "A community can know a rational moral order and a discovered good that the causal past does not make optional."
+  ]
+ },
+ "IRDDCI": {
+  "zh": [
+   "有原则的构想者",
+   "一种生活的目标由理性创造，并服从于创造者并不视为自己发明的义务。"
+  ],
+  "en": [
+   "Principled Visionary",
+   "A life’s aim is created by reason and submitted to duties the creator does not regard as their own invention."
+  ]
+ },
+ "IRDDCC": {
+  "zh": [
+   "宪制的观念论者",
+   "一个共同体凭理性写下自己的制度，却并不因此写下这些制度必须尊重的义务。"
+  ],
+  "en": [
+   "Constitutional Idealist",
+   "A community authors its institutions by reason without thereby authoring the duties those institutions must respect."
+  ]
+ },
+ "IRDLFI": {
+  "zh": [
+   "开放的观念论者",
+   "一个自由的人能够凭理性，在物理描述所不能穷尽的实在中找到一条义务和一种意义。"
+  ],
+  "en": [
+   "Open Idealist",
+   "A free person can, by reason, find a duty and a meaning in a reality the physical description does not exhaust."
+  ]
+ },
+ "IRDLFC": {
+  "zh": [
+   "非强制的立法者",
+   "一个自由的共同体能够认识、而不仅仅是发明，它所负责持守的秩序。"
+  ],
+  "en": [
+   "Unforced Legislator",
+   "A free community can know, and not merely invent, the order it is responsible for keeping."
+  ]
+ },
+ "IRDLCI": {
+  "zh": [
+   "自主的观念论者",
+   "一个目的由理性给出，它本可以被保留不给，而它上面的界限并非每一条都由给出者来解除。"
+  ],
+  "en": [
+   "Sovereign Idealist",
+   "A purpose is given by reason, it could have been withheld, and not every limit on it is the giver’s to lift."
+  ]
+ },
+ "IRDLCC": {
+  "zh": [
+   "共享世界的建筑师",
+   "一个自由的群体可以建造一个共享意义的世界，并仍对建造本身并不创造的义务负责。"
+  ],
+  "en": [
+   "Architect of a Shared World",
+   "A free people may build a world of shared meanings and remain answerable to duties that the building does not create."
+  ]
+ }
+}

@@ -1,0 +1,6 @@
+---
+import View from '../../views/Philosopher.astro';
+import { philosophers } from '../../data/philosophers';
+export const getStaticPaths = () => philosophers.map((p) => ({ params: { slug: p.slug } }));
+---
+<View lang="zh" slug={Astro.params.slug!} />

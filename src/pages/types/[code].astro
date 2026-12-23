@@ -1,0 +1,6 @@
+---
+import View from '../../views/Type.astro';
+import types from '../../data/types.json';
+export const getStaticPaths = () => Object.keys(types).map((code) => ({ params: { code: code.toLowerCase() }, props: { code } }));
+---
+<View lang="zh" code={Astro.props.code} />

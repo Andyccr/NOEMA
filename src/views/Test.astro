@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Quiz from '../components/Quiz';
+import type { Lang } from '../lib/types';
+import { pick } from '../lib/url';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+<Base lang={lang} path="/test/" title={t('开始评测', 'Take the test')} description={t('完整版 64 题，快速版 36 题。答案只留在你的浏览器里。', 'Full version 64 questions, short version 36. Answers stay in your browser.')}>
+  <Quiz client:load lang={lang} />
+</Base>

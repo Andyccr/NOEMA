@@ -1,0 +1,120 @@
+{
+  "short": {
+    "recoveryTop1": 84.5,
+    "recoveryTop3": 98.5,
+    "hardest": [
+      [
+        "leibniz",
+        70
+      ],
+      [
+        "plato",
+        93.3
+      ],
+      [
+        "berkeley",
+        96.7
+      ],
+      [
+        "weil",
+        96.7
+      ],
+      [
+        "zhu-xi",
+        96.7
+      ]
+    ],
+    "retestCorrelation": 0.77,
+    "letterAgreement": 78.9,
+    "sameCode": 24.5,
+    "clearLetterCorrect": 96.2,
+    "interval80Coverage": 82,
+    "top3Overlap": 82.1,
+    "distinctFirst": 48,
+    "mostFrequentFirst": [
+      "rawls",
+      6.8
+    ],
+    "top5": [
+      [
+        "rawls",
+        6.8
+      ],
+      [
+        "laozi",
+        5.5
+      ],
+      [
+        "hobbes",
+        5.2
+      ],
+      [
+        "schopenhauer",
+        4.2
+      ],
+      [
+        "foot",
+        3.8
+      ]
+    ]
+  },
+  "full": {
+    "recoveryTop1": 94.1,
+    "recoveryTop3": 99.7,
+    "hardest": [
+      [
+        "leibniz",
+        93.3
+      ],
+      [
+        "aquinas",
+        98.3
+      ],
+      [
+        "hobbes",
+        98.3
+      ],
+      [
+        "beauvoir",
+        98.3
+      ],
+      [
+        "zhu-xi",
+        98.3
+      ]
+    ],
+    "retestCorrelation": 0.84,
+    "letterAgreement": 82.7,
+    "sameCode": 31.6,
+    "clearLetterCorrect": 96.1,
+    "interval80Coverage": 78.9,
+    "top3Overlap": 88.7,
+    "distinctFirst": 47,
+    "mostFrequentFirst": [
+      "rawls",
+      10.3
+    ],
+    "top5": [
+      [
+        "rawls",
+        10.3
+      ],
+      [
+        "laozi",
+        5.5
+      ],
+      [
+        "mozi",
+        5.5
+      ],
+      [
+        "singer",
+        4.8
+      ],
+      [
+        "schopenhauer",
+        4.8
+      ]
+    ]
+  }
+}

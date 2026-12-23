@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import types from '../data/types.json';
+import { axes } from '../data/axes';
+import { families, familyKey } from '../data/families';
+import type { Lang } from '../lib/types';
+import { pick, url } from '../lib/url';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const all = Object.entries(types as Record<string, Record<Lang, string[]>>);
+const join = t('；', '; ');
+---
+<Base lang={lang} path="/types/" title={t('64 种哲学类型', '64 philosophical types')} description={t('六个维度组成 64 种类型，分为八个家族。', 'Six dimensions make 64 types in eight families.')}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t('64 种类型，八个家族', '64 types in eight families')}</h1>
+      <p class="lead">{t('代码的六个字母依次对应六个核心维度。类型是便于记忆的摘要，真正的信息在连续分数里。家族由实在、意义、共处三个字母决定，是编辑上的归类，不是统计聚类。', 'The six letters follow the six core dimensions in order. A type is shorthand; the information is in the continuous scores. Families depend on the letters for reality, meaning and society. They are an editorial grouping, not a statistical cluster.')}</p>
+      <p class="small muted measure">{axes.filter((a) => a.core).map((a) => `${a.name[lang]}: ${a.letters![0]} ${a.poles[0][lang]}, ${a.letters![1]} ${a.poles[1][lang]}`).join(join)}</p>
+    </header>
+    {families.map((f) => (
+      <section class="section" style="padding-bottom:0" id={f.key}>
+        <h2>{f.name[lang]}</h2>
+        <p class="lead" style="margin-top:0.75rem">{f.essay[lang]}</p>
+        <ul class="types">
+          {all.filter(([code]) => familyKey(code) === f.key).map(([code, x]) => <li><a href={url(lang, `/types/${code.toLowerCase()}/`)}><span class="c">{code}</span><span>{x[lang][0]}</span></a></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>

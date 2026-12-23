@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import Track from '../components/Track.astro';
+import { axes } from '../data/axes';
+import { philosopherBySlug, philosophers } from '../data/philosophers';
+import type { Lang } from '../lib/types';
+import { vectorOf } from '../lib/vector';
+import { pick, url } from '../lib/url';
+const { lang, slug } = Astro.props as { lang: Lang; slug: string };
+const t = pick(lang);
+const p = philosopherBySlug.get(slug)!;
+const known = axes.filter((a) => p.positions[a.id]);
+const blank = axes.filter((a) => !p.positions[a.id]);
+const free = { determinist: t('决定论', 'Determinism'), libertarian: t('自由意志论', 'Libertarian free will'), compatibilist: t('相容论', 'Compatibilism') };
+const ethic = { consequentialist: t('后果论', 'Consequentialism'), deontologist: t('义务论', 'Deontology'), virtue: t('德性伦理', 'Virtue ethics') };
+const i = philosophers.indexOf(p);
+const next = philosophers[(i + 1) % philosophers.length];
+---
+<Base lang={lang} path={`/philosophers/${slug}/`} title={p.name[lang]} description={p.line[lang]}>
+  <div class="wrap">
+    <section class="bio">
+      <div class="stack">
+        <h1 style="font-size:clamp(2.4rem,6vw,4.4rem)">{p.name[lang]}</h1>
+        <p class="muted">{p.school[lang]}{t('，', ', ')}{p.years[lang]}</p>
+        <p class="lead" style="color:inherit">{p.line[lang]}</p>
+        {(p.freeWill || p.ethic) && <p class="muted">{t('在匹配中另外计入：', 'Also used in matching: ')}{[p.freeWill && free[p.freeWill], p.ethic && ethic[p.ethic]].filter(Boolean).join(t('、', ', '))}</p>}
+      </div>
+      <div class="big-print"><Print values={vectorOf(p)} label={t(`${p.name.zh}的思纹`, `Thought print of ${p.name.en}`)} /></div>
+    </section>
+    <section class="section" style="padding-bottom:0">
+      <h2>{t('九个维度上的位置', 'Positions on the nine dimensions')}</h2>
+      <div style="margin-top:1.5rem">
+        {known.map((a) => (
+          <div class="axis">
+            <div><h3>{a.name[lang]}</h3><Track axis={a} lang={lang} value={p.positions[a.id]!.value} /></div>
+            <div><p>{p.positions[a.id]!.evidence[lang]}</p>{p.positions[a.id]!.confidence < 1 && <p class="small muted">{t('解读有争议或较为间接，匹配时权重减半。', 'A contested or indirect reading, given half weight in matching.')}</p>}</div>
+          </div>
+        ))}
+      </div>
+      {blank.length > 0 && <p class="muted" style="margin-top:1rem">{t(`未编码：${blank.map((a) => a.name.zh).join('、')}。文本中没有足够明确的立场，或者这样提问并不合适，所以不参与匹配。`, `Not coded: ${blank.map((a) => a.name.en).join(', ')}. The texts take no clear enough position, or the question does not fit them, so these are left out of matching.`)}</p>}
+    </section>
+    <section class="section" style="padding-bottom:0">
+      <h2>{t('主要著作', 'Main works')}</h2>
+      <ul style="margin-top:1rem">{p.works.map((w) => <li class="serif" style="font-size:1.2rem;padding-block:0.3rem">{w[lang]}</li>)}</ul>
+      <p style="margin-top:1rem"><a href={p.sepUrl} rel="noopener">{t('在斯坦福哲学百科中继续阅读（英文）', 'Read more in the Stanford Encyclopedia of Philosophy')}</a></p>
+      <div class="row" style="margin-top:3rem">
+        <a class="btn" href={url(lang, '/test/')}>{t(`看看我有多像${p.name.zh}`, `See how close I am to ${p.name.en}`)}</a>
+        <a class="btn line" href={url(lang, `/philosophers/${next.slug}/`)}>{t('下一位：', 'Next: ')}{next.name[lang]}</a>
+      </div>
+    </section>
+  </div>
+</Base>

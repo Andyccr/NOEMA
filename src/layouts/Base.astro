@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import type { Lang } from '../lib/types';
+import { asset, pick, url } from '../lib/url';
+
+interface Props { lang: Lang; path: string; title: string; description: string; noindex?: boolean }
+const { lang, path, title, description, noindex } = Astro.props;
+const t = pick(lang);
+const other: Lang = lang === 'zh' ? 'en' : 'zh';
+const nav = [
+  ['/test/', t('测评', 'Test')],
+  ['/types/', t('类型', 'Types')],
+  ['/philosophers/', t('哲学家', 'Philosophers')],
+  ['/method/', t('方法', 'Method')],
+];
+const fonts = `
+@font-face{font-family:"Bodoni Moda";src:url("${asset('/fonts/bodoni-moda.woff2')}") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
+@font-face{font-family:"Noto Serif SC";src:url("${asset('/fonts/noto-serif-sc-600.woff2')}") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url("${asset('/fonts/hanken-grotesk.woff2')}") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}`;
+const full = path === '/' ? title : `${title} | NOEMA`;
+const site = Astro.site!;
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-Hans' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Andyccr" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={new URL(url(lang, path), site)} />
+    <link rel="alternate" hreflang="zh-Hans" href={new URL(url('zh', path), site)} />
+    <link rel="alternate" hreflang="en" href={new URL(url('en', path), site)} />
+    <link rel="icon" href={asset('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={asset('/fonts/bodoni-moda.woff2')} as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(asset(`/og-${lang}.png`), site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={fonts}></style>
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('noema.theme'); } catch {}
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('跳到正文', 'Skip to content')}</a>
+    <header class="wrap top">
+      <a class="mark" href={url(lang)}>NOEMA</a>
+      <nav aria-label={t('主导航', 'Main')}>
+        {nav.map(([p, label]) => <a href={url(lang, p)} aria-current={path.startsWith(p) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <a class="tool" id="lang" href={url(other, path)} lang={other === 'zh' ? 'zh-Hans' : 'en'}>{other === 'zh' ? '中文' : 'English'}</a>
+      <button class="tool" id="theme" type="button" data-dark={t('夜间', 'Dark')} data-light={t('日间', 'Light')}>{t('夜间', 'Dark')}</button>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap small muted">
+        <p class="measure">{t('NOEMA 取自希腊文 νόημα，意为“所思之物”。本站用于自我探索，不是心理诊断，也没有经过真人常模验证。', 'NOEMA comes from the Greek νόημα, “that which is thought”. This site is for self-exploration. It is not a diagnosis and has not been validated on a human sample.')}</p>
+        <p>© 2026 Andyccr</p>
+      </div>
+    </footer>
+    <script>
+      import '../lib/client';
+    </script>
+  </body>
+</html>

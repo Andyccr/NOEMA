@@ -1,0 +1,33 @@
+{
+  "name": "noema",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NOEMA — 哲学立场评测 / a philosophical stance assessment",
+  "author": "Andyccr",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "simulate": "vite-node scripts/simulate.ts",
+    "fonts": "bash scripts/build-fonts.sh"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.7",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}

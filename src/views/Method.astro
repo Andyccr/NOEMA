@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import sim from '../data/simulation.json';
+import { items } from '../data/items';
+import { philosophers } from '../data/philosophers';
+import { scenarios } from '../data/scenarios';
+import { MODEL } from '../lib/score';
+import { EVIDENCE_HALF, STANCE_WEIGHT } from '../lib/match';
+import type { Lang } from '../lib/types';
+import { pick } from '../lib/url';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const rows: [string, string, string][] = [
+  [t('仿哲学家作答，本人进入前三', 'Simulated follower: right philosopher in top three'), `${sim.short.recoveryTop3}%`, `${sim.full.recoveryTop3}%`],
+  [t('仿哲学家作答，本人排第一', 'Simulated follower: right philosopher first'), `${sim.short.recoveryTop1}%`, `${sim.full.recoveryTop1}%`],
+  [t('同一人两次作答，维度分数的相关', 'Same person twice: correlation of scores'), `${sim.short.retestCorrelation}`, `${sim.full.retestCorrelation}`],
+  [t('同一人两次作答，单个字母一致', 'Same person twice: a given letter agrees'), `${sim.short.letterAgreement}%`, `${sim.full.letterAgreement}%`],
+  [t('同一人两次作答，六个字母全部一致', 'Same person twice: all six letters agree'), `${sim.short.sameCode}%`, `${sim.full.sameCode}%`],
+  [t('标为清晰的字母，方向正确', 'Letters marked clear that are right'), `${sim.short.clearLetterCorrect}%`, `${sim.full.clearLetterCorrect}%`],
+  [t('80% 区间实际覆盖真实位置', '80% interval contains the true position'), `${sim.short.interval80Coverage}%`, `${sim.full.interval80Coverage}%`],
+];
+const refs: [string, string][] = [
+  ['Bourget, D., & Chalmers, D. J. (2023). Philosophers on Philosophy: The 2020 PhilPapers Survey. Philosophers’ Imprint, 23(11).', 'https://survey2020.philpeople.org/'],
+  ['Yaden, D. B., & Anderson, D. E. (2021). The psychology of philosophy: Associating philosophical views with psychological traits in professional philosophers. Philosophical Psychology.', 'https://philarchive.org/rec/YADTPO-2'],
+  ['Nadelhoffer, T., et al. (2014). The Free Will Inventory: Measuring beliefs about agency and responsibility. Consciousness and Cognition.', 'https://philarchive.org/archive/NADTFW'],
+  ['Kahane, G., et al. (2018). Beyond sacrificial harm: A two-dimensional model of utilitarian psychology. Psychological Review, 125(2), 131–164.', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5900580/'],
+  ['Pittenger, D. J. (2005). Cautionary comments regarding the Myers-Briggs Type Indicator. Consulting Psychology Journal, 57(3), 210–221.', 'https://doi.org/10.1037/1065-9293.57.3.210'],
+  ['Stanford Encyclopedia of Philosophy.', 'https://plato.stanford.edu/'],
+];
+---
+<Base lang={lang} path="/method/" title={t('方法与局限', 'Method and limits')} description={t('题目、计分、匹配算法、模拟检验和局限的完整说明。', 'Items, scoring, matching, simulation checks and limits, in full.')}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t('它怎么计算，又有哪些局限', 'How it works, and where it falls short')}</h1>
+      <p class="lead">{t('所有规则都公开。这里写明哪些来自数据，哪些是设计上的判断。', 'Every rule is public. This page says which parts come from data and which are design judgements.')}</p>
+    </header>
+    <div class="prose">
+      <h2>{t('题目', 'Questions')}</h2>
+      <p>{t(`完整版有 ${items.length} 道陈述题和 ${scenarios.length} 道哲学问题。每个维度 6 道陈述题，其中 3 道正向、3 道反向，因此习惯性地点“同意”不会把分数推向任何一边。快速版每个维度取 4 道，同样正反各半。题目为原创，参考了哲学文献中的经典争论，以及自由意志、功利主义等已有量表的编写思路，没有照搬量表原题。`, `The full version has ${items.length} statements and ${scenarios.length} philosophical questions. Each dimension has six statements, three worded each way, so a habit of agreeing pushes the score nowhere. The short version uses four per dimension, balanced the same way. The items are original. They draw on classic disputes and on how existing scales for free will and utilitarianism are built, without copying items.`)}</p>
+      <p>{t('“无法判断”不计分。相容论和德性伦理不在任何一条线的中点，所以单独记录，再用于匹配。体验机和传送机只用于对照，不计分。', '“Cannot decide” is not scored. Compatibilism and virtue ethics are not the midpoint of any line, so they are recorded separately and used in matching. The experience machine and the teletransporter are for comparison only.')}</p>
+
+      <h2>{t('计分', 'Scoring')}</h2>
+      <p>{t('每个回答换算到 −1 到 1 之间。维度分数不是简单平均，而是贝叶斯估计：答得越少、越前后不一，分数越靠近中点，区间也越宽。', 'Each answer is mapped to a value from −1 to 1. A dimension score is a Bayesian estimate, not a plain average: fewer or less consistent answers pull it toward the centre and widen the interval.')}</p>
+      <p class="formula">{t('位置 =（n × 均值 ÷ 噪声方差）÷（1 ÷ 先验方差 + n ÷ 噪声方差）', 'position = (n × mean ÷ noise variance) ÷ (1 ÷ prior variance + n ÷ noise variance)')}</p>
+      <p>{t(`先验标准差取 ${MODEL.priorSd}，噪声标准差的初始值取 ${MODEL.noiseSd}，再与你自己的作答离散度合并。这些数值是设计假设，不是从样本估计来的。字母取分数所在的一侧；如果方向正确的概率低于 ${MODEL.clearProbability * 100}%，字母会显示得较浅。`, `The prior standard deviation is ${MODEL.priorSd}. The noise standard deviation starts at ${MODEL.noiseSd} and is pooled with the spread of your own answers. These are design assumptions, not estimates from a sample. A letter follows the side your score falls on and is shown paler when the probability of that side is under ${MODEL.clearProbability * 100}%.`)}</p>
+
+      <h2>{t('哲学家匹配', 'Matching philosophers')}</h2>
+      <p>{t(`${philosophers.length} 位哲学家在各维度上按 −2 到 2 编码，每一项都写明文本依据。有争议的解读权重减半，不适用的维度不编码。契合度一半来自立场的形状（加权余弦相似度），一半来自距离（加权均方根差）。自由意志与道德立场各按 ${STANCE_WEIGHT} 个维度的权重加入。`, `The ${philosophers.length} philosophers are coded from −2 to 2 on each dimension with the textual grounds stated. Contested readings get half weight, and dimensions that do not apply are not coded. Fit is half shape (weighted cosine similarity) and half distance (weighted root mean square difference). Stated views on free will and ethics each count as ${STANCE_WEIGHT} of a dimension.`)}</p>
+      <p>{t(`可比较的内容越少，契合度越向中性收缩（半值点为 ${EVIDENCE_HALF} 个维度）。随后按你的分数误差重新抽样 400 次，统计每位哲学家留在前三的比例，这就是报告中的稳定度。契合指数是 0 到 100 的相对指标，不是概率。`, `The less there is to compare, the more the fit shrinks toward neutral (half weight at ${EVIDENCE_HALF} dimensions). Your profile is then resampled 400 times within its error, and the share of times a philosopher stays in the top three is reported as stability. The fit index runs from 0 to 100 and is not a probability.`)}</p>
+
+      <h2>{t('模拟检验', 'Simulation check')}</h2>
+      <p>{t('下表用程序生成的虚拟作答者检验算法是否自洽。它只说明计算本身可靠，不能代替真人数据。', 'The table tests the algorithm on computer-generated respondents. It shows the arithmetic holds together. It is no substitute for data from real people.')}</p>
+      <div class="scroll">
+        <table class="data">
+          <thead><tr><th scope="col">{t('指标', 'Measure')}</th><th scope="col">{t('快速版', 'Short')}</th><th scope="col">{t('完整版', 'Full')}</th></tr></thead>
+          <tbody>{rows.map(([a, b, c]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>{t('注意六个字母全部一致的比例并不高。把连续分数切成两半，靠近中线的人很容易换边，这是所有类型测评的共同弱点。因此报告以连续分数和哲学家匹配为主，类型代码只作摘要。', 'Note how seldom all six letters agree. Cutting continuous scores in half lets anyone near the middle switch sides, a weakness shared by every type test. That is why the report leads with scores and matches and treats the code as shorthand.')}</p>
+
+      <h2>{t('专业哲学家数据', 'Data on professional philosophers')}</h2>
+      <p>{t('对照数据来自 Bourget 与 Chalmers 主持的 2020 年 PhilPapers 调查：7685 名目标哲学家中有 1785 名完成（约 23%）。样本以英语世界的学术哲学家为主，不代表公众，也不代表所有哲学传统。本站题目的中文表述与原问卷不同，对照只供参考。', 'Comparison figures come from the 2020 PhilPapers Survey run by Bourget and Chalmers: 1,785 of 7,685 targeted philosophers completed it (about 23%). They are mostly academics in the English-speaking world and represent neither the public nor every tradition. Our wording also differs from the original, so treat comparisons as a guide.')}</p>
+
+      <h2>{t('局限', 'Limits')}</h2>
+      <ul>
+        <li>{t('题库还没有经过真人样本的信度和效度研究，所以本站不提供百分位，也不声称“科学认证”。', 'The items have not been through reliability or validity studies with real people, so there are no percentiles and no claim of scientific certification.')}</li>
+        <li>{t('哲学家的编码由编辑完成，尚无多位专家独立评分。换一位编码者，结果会有出入。', 'Philosophers were coded editorially, without independent ratings by several experts. Another coder would differ in places.')}</li>
+        <li>{t('把两千多年的思想放进九条线必然有损失。龙树、庄子这类质疑问题本身的思想家损失最大。', 'Fitting over two thousand years of thought onto nine lines loses a great deal, most of all for thinkers such as Nāgārjuna and Zhuangzi who question the questions.')}</li>
+        <li>{t('结果不是人格、智力或心理健康评估，不应用于招聘、诊断或筛选。', 'Results do not assess personality, intelligence or mental health and should not be used for hiring, diagnosis or selection.')}</li>
+      </ul>
+
+      <h2>{t('隐私', 'Privacy')}</h2>
+      <p>{t('计算全部在你的浏览器里完成。本站没有账号、没有统计脚本，也不上传答案。记录存在本机，可以在报告页删除。分享链接只包含九个分数和两项立场，不包含答案。网站托管在 GitHub Pages，GitHub 可能按其政策保留访问日志。', 'Everything is computed in your browser. There are no accounts and no analytics, and answers are never uploaded. Records are kept on your device and can be deleted from the report page. A share link holds nine scores and two stances, not your answers. The site is hosted on GitHub Pages, and GitHub may keep access logs under its own policy.')}</p>
+
+      <h2>{t('参考文献', 'References')}</h2>
+      <ul>{refs.map(([text, href]) => <li><a href={href} rel="noopener">{text}</a></li>)}</ul>
+    </div>
+  </div>
+</Base>

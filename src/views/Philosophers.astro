@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import { philosophers } from '../data/philosophers';
+import type { Lang } from '../lib/types';
+import { vectorOf } from '../lib/vector';
+import { pick, url } from '../lib/url';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+<Base lang={lang} path="/philosophers/" title={t('48 位哲学家', '48 philosophers')} description={t('从德谟克利特、孔子到阿伦特、罗尔斯，每一项立场都附有文本依据。', 'From Democritus and Confucius to Arendt and Rawls, with textual grounds for every position.')}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{t('48 位哲学家', '48 philosophers')}</h1>
+      <p class="lead">{t('每个人在九个维度上的位置都由编辑根据文本编码，并写明依据。有争议的解读会标出来，不适用的维度留空。', 'Each thinker’s position on the nine dimensions is coded editorially from the texts, with the grounds stated. Contested readings are marked, and dimensions that do not apply are left blank.')}</p>
+    </header>
+    <ul class="wall" style="grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))">
+      {philosophers.map((p) => <li><a href={url(lang, `/philosophers/${p.slug}/`)}><Print values={vectorOf(p)} /><strong>{p.name[lang]}</strong><span class="small muted">{p.school[lang]}</span></a></li>)}
+    </ul>
+  </div>
+</Base>

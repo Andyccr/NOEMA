@@ -1,0 +1,13 @@
+---
+import type { Axis } from '../data/axes';
+import type { Lang } from '../lib/types';
+interface Props { axis: Axis; lang: Lang; value: number }
+const { axis, lang, value } = Astro.props;
+---
+<div>
+  <div class="ends small">
+    <span class:list={{ on: value < 0 }}>{axis.poles[0][lang]}</span>
+    <span class:list={{ on: value > 0 }}>{axis.poles[1][lang]}</span>
+  </div>
+  <div class="track" aria-hidden="true"><span class="pt" style={`left:${(value + 1) * 50}%;background:var(--cobalt)`}></span></div>
+</div>

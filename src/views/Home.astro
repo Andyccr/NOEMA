@@ -1,0 +1,144 @@
+---
+import Base from '../layouts/Base.astro';
+import Print from '../components/Print.astro';
+import { axes } from '../data/axes';
+import { items } from '../data/items';
+import { philosophers } from '../data/philosophers';
+import { scenarios } from '../data/scenarios';
+import { vectorOf } from '../lib/vector';
+import type { Lang } from '../lib/types';
+import { pick, url } from '../lib/url';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+const total = items.length + scenarios.length;
+const showcase = ['zhuangzi', 'kant', 'nietzsche', 'confucius', 'spinoza', 'beauvoir', 'plato', 'hume'].map((s) => philosophers.find((p) => p.slug === s)!);
+const cycle = showcase.map((p) => ({ name: p.name[lang], school: p.school[lang], href: url(lang, `/philosophers/${p.slug}/`), v: vectorOf(p) }));
+const trolley = scenarios[0];
+const rows = [
+  [t('结果', 'Result'), t('一个固定类型', 'One fixed type'), t('九个连续分数，类型只是摘要', 'Nine continuous scores, with a type as shorthand')],
+  [t('不确定性', 'Uncertainty'), t('通常不说明', 'Usually not mentioned'), t('每个分数都有可信区间，模糊的字母会标出来', 'Every score has an interval, and unclear letters are marked')],
+  [t('匹配依据', 'Basis for matches'), t('按类型对应名人', 'Celebrities listed per type'), t('与哲学家的文本立场逐项计算，附出处', 'Computed against positions in the texts, with sources')],
+  [t('参照人群', 'Reference group'), t('来源常不公开', 'Often undisclosed'), t('公开的专业哲学家调查，注明年份与局限', 'A public survey of professional philosophers, with its year and limits')],
+];
+---
+<Base lang={lang} path="/" title={t('NOEMA 哲学立场评测：你像哪位哲学家一样思考', 'NOEMA: which philosophers do you think like?')} description={t(`${total} 道题，9 个维度，与 ${philosophers.length} 位哲学家的文本立场逐项比对。免费，无需注册，答案只留在你的浏览器里。`, `${total} questions, 9 dimensions, compared with the textual positions of ${philosophers.length} philosophers. Free, no account, and your answers stay in your browser.`)}>
+  <section class="hero">
+    <div class="hero-print"><canvas id="hero" aria-hidden="true"></canvas></div>
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1>{lang === 'zh' ? <>你像哪位<br />哲学家<br />一样思考？</> : <>Which philosophers do you think like?</>}</h1>
+        <p class="lead">{t(`回答 ${total} 个关于实在、知识、道德、自由与意义的问题，看看你与 ${philosophers.length} 位哲学家在哪里一致，又在哪里分道扬镳。`, `Answer ${total} questions about reality, knowledge, morality, freedom and meaning. See where you agree with ${philosophers.length} philosophers, and where you part ways.`)}</p>
+        <div class="row">
+          <a class="btn" href={url(lang, '/test/')}>{t('开始评测', 'Take the test')}</a>
+          <a class="btn line" href={url(lang, '/method/')}>{t('它怎么计算', 'How it works')}</a>
+        </div>
+        <p class="small muted">{t('免费，无需注册，答案只留在你的浏览器里。', 'Free, no account. Your answers stay in your browser.')}</p>
+      </div>
+    </div>
+    <p class="hero-name small muted">{t('这枚思纹属于', 'This thought print belongs to')}<br /><a id="hero-name" href={cycle[0].href}>{cycle[0].name}</a><br /><span id="hero-school">{cycle[0].school}</span></p>
+  </section>
+
+  <section class="try section">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>{t('先试一题', 'Try one first')}</h2>
+        <p class="lead" style="color:inherit">{trolley.text[lang]}</p>
+      </div>
+      <div class="stack" style="justify-items:stretch">
+        <div class="choices" id="try">
+          {trolley.options.map((o) => (
+            <button class="choice" type="button" aria-pressed="false" data-share={o.survey}>
+              <span class="fill"></span><span>{o.label[lang]}</span><b hidden>{Math.round(o.survey)}%</b>
+            </button>
+          ))}
+        </div>
+        <p class="small muted" id="try-note" hidden>{t('这是 2020 年 PhilPapers 调查中专业哲学家的回答，其余的人选择了其他答案。多数不等于正确。', 'These are the answers of professional philosophers in the 2020 PhilPapers Survey. The rest gave other answers. A majority is not a proof.')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2>{t('九个维度，每一个都是真实的争论', 'Nine dimensions, each a real dispute')}</h2>
+    <p class="lead" style="margin-top:1rem">{t('前六个组成你的类型代码，后三个让哲学家匹配更精细。没有哪一端更聪明，也没有哪一端更高尚。', 'The first six make up your type code. The last three sharpen the philosopher matching. Neither end is smarter or nobler.')}</p>
+    <ul class="axes-list">
+      {axes.map((a) => (
+        <li>
+          <h3>{a.name[lang]}</h3>
+          <p>{a.question[lang]}</p>
+          <p class="poles muted"><span>{a.poles[0][lang]}</span><i></i><span>{a.poles[1][lang]}</span></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" style="padding-top:0">
+    <h2>{t('和常见的类型测评有什么不同', 'How it differs from the usual type test')}</h2>
+    <div class="scroll">
+      <table class="compare">
+        <thead><tr><td></td><th scope="col">{t('常见类型测评', 'Usual type test')}</th><th scope="col">NOEMA</th></tr></thead>
+        <tbody>{rows.map(([h, a, b]) => <tr><th scope="row">{h}</th><td>{a}</td><td>{b}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap" style="padding-top:0">
+    <h2>{t(`${philosophers.length} 位哲学家，${philosophers.length} 枚思纹`, `${philosophers.length} philosophers, ${philosophers.length} thought prints`)}</h2>
+    <p class="lead" style="margin-top:1rem">{t('思纹由九个维度的数值直接画成。立场越鲜明，波纹越明显。答完题，你也会得到自己的一枚。', 'A thought print is drawn straight from the nine values. The firmer the positions, the stronger the ripples. You get your own when you finish.')}</p>
+    <ul class="wall">
+      {philosophers.map((p) => <li><a href={url(lang, `/philosophers/${p.slug}/`)}><Print values={vectorOf(p)} /><strong>{p.name[lang]}</strong></a></li>)}
+    </ul>
+    <p style="margin-top:3.5rem"><a class="btn" href={url(lang, '/test/')}>{t('得到我的思纹', 'Get my thought print')}</a></p>
+  </section>
+  <script type="application/json" id="cycle" set:html={JSON.stringify(cycle)}></script>
+</Base>
+<script>
+  import { cssColor, paint } from '../lib/print';
+
+  const cycle = JSON.parse(document.querySelector('#cycle')!.textContent!) as { name: string; school: string; href: string; v: number[] }[];
+  const canvas = document.querySelector<HTMLCanvasElement>('#hero')!;
+  const name = document.querySelector<HTMLAnchorElement>('#hero-name')!;
+  const school = document.querySelector<HTMLElement>('#hero-school')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD = 4200;
+  const MOVE = 1800;
+  let color = cssColor('--cobalt');
+  let shown = 0;
+  let inView = true;
+  let last = 0;
+  addEventListener('noema:theme', () => { color = cssColor('--cobalt'); if (still) frame(0); });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(canvas);
+
+  function frame(now: number) {
+    if (inView && (still || now - last > 32)) {
+      last = now;
+      const step = still ? 0 : Math.floor(now / HOLD);
+      const local = still ? 0 : now % HOLD;
+      const from = cycle[step % cycle.length].v;
+      const to = cycle[(step + 1) % cycle.length].v;
+      const raw = Math.max(0, (local - (HOLD - MOVE)) / MOVE);
+      const k = raw * raw * (3 - 2 * raw);
+      paint(canvas, from.map((v, i) => v + (to[i] - v) * k), { color, phase: still ? 0 : now / 1400 });
+      const index = (step + (k > 0.5 ? 1 : 0)) % cycle.length;
+      if (index !== shown) {
+        shown = index;
+        name.textContent = cycle[index].name;
+        name.href = cycle[index].href;
+        school.textContent = cycle[index].school;
+      }
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (still) addEventListener('resize', () => frame(0));
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('#try .choice')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    for (const x of buttons) {
+      x.setAttribute('aria-pressed', String(x === b));
+      x.querySelector<HTMLElement>('.fill')!.style.width = `${x.dataset.share}%`;
+      x.querySelector('b')!.hidden = false;
+    }
+    document.querySelector<HTMLElement>('#try-note')!.hidden = false;
+  }));
+</script>

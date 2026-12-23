@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Report from '../components/Report';
+import type { Lang } from '../lib/types';
+import { pick } from '../lib/url';
+const { lang } = Astro.props as { lang: Lang };
+const t = pick(lang);
+---
+<Base lang={lang} path="/result/" title={t('我的哲学报告', 'My philosophy report')} description={t('哲学类型、九个维度和最接近的哲学家。', 'Philosophical type, nine dimensions and closest philosophers.')} noindex>
+  <Report client:only="preact" lang={lang} />
+</Base>
