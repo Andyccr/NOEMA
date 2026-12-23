@@ -118,10 +118,10 @@ export const east: PhilosopherSeed[] = [
       stance: ['-1~', '最高的幸福是理智的沉思。', 'The highest happiness is intellectual contemplation.'],
       certainty: ['2', '写出覆盖逻辑、自然与形而上学的百科体系。', 'Wrote an encyclopaedic system of logic, nature and metaphysics.'],
     },
-    works: [['《治疗论》', 'The Healing (al-Shifāʾ)'], ['《指示与诠明》', 'Pointers and Reminders']],
+    works: [['《治疗论》', 'The Healing (al-Shifā’)'], ['《指示与诠明》', 'Pointers and Reminders']],
   },
   {
-    slug: 'shankara', sep: 'shankara', name: ['商羯罗', 'Śaṅkara'], years: ['约 8 世纪', 'c. 8th century'], school: ['不二论吠檀多', 'Advaita Vedānta'],
+    slug: 'shankara', sep: 'shankara', name: ['商羯罗', 'Shankara'], years: ['约 8 世纪', 'c. 8th century'], school: ['不二论吠檀多', 'Advaita Vedānta'],
     line: ['真正的自我与梵没有差别。把绳子误认为蛇的恐惧，会在认识之光下消失。', 'The true self is not other than Brahman. Fear of the rope taken for a snake vanishes when one sees.'],
     axes: {
       ontology: ['2', '唯有纯粹意识的梵是究竟真实的。', 'Only Brahman, pure consciousness, is ultimately real.'],

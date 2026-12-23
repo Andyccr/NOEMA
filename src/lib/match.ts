@@ -1,8 +1,15 @@
 import { philosophers, type Philosopher } from '../data/philosophers';
+import baseline from '../data/baseline.json';
 import { axisById } from '../data/axes';
 import { AXES, CORE, type AxisId, type Profile, type Stances } from './types';
 import type { Result } from './score';
 
+/** Extra weight for the questions a person says matter most to them. */
+export const FOCUS_WEIGHT = 1.6;
+/** Lift for the thinker whose unnamed summary was picked. */
+export const VOICE_LIFT = 0.06;
+/** How far to correct for some profiles being close to almost everyone. */
+export const BASELINE_SHARE = 0.4;
 /** Weight of a stated free-will or ethics stance, relative to one clearly coded axis. */
 export const STANCE_WEIGHT = 0.6;
 /** Evidence at which a comparison counts for half. Keeps sparsely coded thinkers from winning by luck. */
@@ -20,7 +27,7 @@ export interface Match {
  * Half profile shape (weighted cosine), half distance (weighted root mean square),
  * shrunk by how much there is to compare.
  */
-export function similarity(profile: Profile, stances: Stances, p: Philosopher, axes: readonly AxisId[] = AXES): number {
+export function similarity(profile: Profile, stances: Stances, p: Philosopher, axes: readonly AxisId[] = AXES, focus: readonly AxisId[] = []): number {
   let weight = 0;
   let uu = 0;
   let pp = 0;
@@ -35,7 +42,7 @@ export function similarity(profile: Profile, stances: Stances, p: Philosopher, a
   };
   for (const axis of axes) {
     const position = p.positions[axis];
-    if (position) add(profile[axis], position.value, position.confidence);
+    if (position) add(profile[axis], position.value, position.confidence * (focus.includes(axis) ? FOCUS_WEIGHT : 1));
   }
   if (stances.freeWill && p.freeWill) add(0.8, stances.freeWill === p.freeWill ? 0.8 : -0.4, STANCE_WEIGHT);
   if (stances.ethic && p.ethic) add(0.8, stances.ethic === p.ethic ? 0.8 : -0.4, STANCE_WEIGHT);
@@ -43,6 +50,22 @@ export function similarity(profile: Profile, stances: Stances, p: Philosopher, a
   const shape = uu > 0 && pp > 0 ? up / Math.sqrt(uu * pp) : 0;
   const near = 1 - Math.sqrt(dd / weight);
   return ((shape + near) / 2) * (weight / (weight + EVIDENCE_HALF));
+}
+
+const norms = baseline as unknown as Record<string, [mean: number, sd: number]>;
+const typical = (() => {
+  const all = Object.values(norms);
+  const avg = (k: 0 | 1) => all.reduce((s, n) => s + n[k], 0) / Math.max(1, all.length);
+  return { mean: avg(0), sd: avg(1) };
+})();
+
+/** Similarity after allowing for how close this thinker is to a typical respondent, plus the blind choice. */
+export function affinity(profile: Profile, result: Pick<Result, 'stances' | 'focus' | 'voice'>, p: Philosopher): number {
+  const raw = similarity(profile, result.stances, p, AXES, result.focus);
+  const norm = norms[p.slug];
+  const adjusted = norm ? typical.mean + (typical.sd * (raw - norm[0])) / norm[1] : raw;
+  const value = (1 - BASELINE_SHARE) * raw + BASELINE_SHARE * adjusted + (result.voice === p.slug ? VOICE_LIFT : 0);
+  return Math.max(-1, Math.min(1, value));
 }
 
 function seeded(seed: number): () => number {
@@ -65,7 +88,7 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 export function rank(result: Result, draws = 400): Match[] {
   const base = philosophers.map((philosopher) => ({
     philosopher,
-    similarity: similarity(result.profile, result.stances, philosopher),
+    similarity: affinity(result.profile, result, philosopher),
     stability: 0,
   }));
   if (draws > 0) {
@@ -75,7 +98,7 @@ export function rank(result: Result, draws = 400): Match[] {
         AXES.map((a) => [a, clamp(result.scores[a].mean + result.scores[a].sd * gaussian(random))]),
       ) as Profile;
       base
-        .map((m) => ({ m, s: similarity(drawn, result.stances, m.philosopher) }))
+        .map((m) => ({ m, s: affinity(drawn, result, m.philosopher) }))
         .sort((a, b) => b.s - a.s)
         .slice(0, 3)
         .forEach(({ m }) => { m.stability += 1 / draws; });

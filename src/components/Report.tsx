@@ -1,17 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import types from '../data/types.json';
 import { axes, axisById } from '../data/axes';
-import { familyOf } from '../data/families';
-import { scenarios } from '../data/scenarios';
-import { tensions } from '../data/tensions';
-import { shareCard } from '../lib/card';
-import { contrasts, fit, rank, type Match } from '../lib/match';
+import { voiceNote } from '../lib/export/note';
 import { cssColor, paint } from '../lib/print';
-import { quality, score, toIndex, type AxisScore, type Result } from '../lib/score';
+import { quality, score, toIndex, type Result } from '../lib/score';
 import { decode, encode, loadHistory, saveHistory, type Record_ } from '../lib/store';
+import { contrasts, evidence, evidenceText, fit, level, strength, tell, type Story } from '../lib/story';
 import type { Lang } from '../lib/types';
 import { pick, url } from '../lib/url';
 import { vectorFrom, vectorOf } from '../lib/vector';
+import Export from './Export';
 
 const Z80 = 1.2816;
 
@@ -30,22 +27,10 @@ function Canvas({ values, overlay, label }: { values: number[]; overlay?: number
   return <canvas ref={ref} role="img" aria-label={label} />;
 }
 
-function level(s: AxisScore): 0 | 1 | 2 {
-  if (Math.abs(s.mean) < 0.15) return 1;
-  return s.mean < 0 ? 0 : 2;
-}
-
-function strength(s: AxisScore, lang: Lang): string {
-  const axis = axisById[s.axis];
-  const m = Math.abs(s.mean);
-  const pole = axis.poles[s.mean < 0 ? 0 : 1][lang];
-  if (m < 0.15) return lang === 'zh' ? '没有明显倾向' : 'No clear lean';
-  const word = m < 0.35 ? ['略微倾向', 'Slight lean toward'] : m < 0.6 ? ['明显倾向', 'Clear lean toward'] : ['强烈倾向', 'Strong lean toward'];
-  return lang === 'zh' ? `${word[0]}${pole}` : `${word[1]} ${pole}`;
-}
-
-function MatchBlock({ m, result, lang, against }: { m: Match; result: Result; lang: Lang; against?: boolean }) {
+function MatchBlock({ index, story }: { index: number; story: Story }) {
+  const { lang, result } = story;
   const t = pick(lang);
+  const m = index < 0 ? story.opposite : story.matches[index];
   const p = m.philosopher;
   const { shared, apart } = contrasts(result.profile, p);
   const values = useMemo(() => vectorOf(p), [p]);
@@ -66,8 +51,8 @@ function MatchBlock({ m, result, lang, against }: { m: Match; result: Result; la
           <p class="muted">{p.school[lang]}{lang === 'zh' ? '，' : ', '}{p.years[lang]}</p>
         </div>
         <div class="facts">
-          <span><span class="fit">{fit(m.similarity)}</span> <span class="small muted">{t('契合指数，50 为无关', 'fit index, 50 means unrelated')}</span></span>
-          {!against && <span class="small muted">{t(`考虑误差后，${Math.round(m.stability * 100)}% 的情形下仍在前三`, `Stays in your top three in ${Math.round(m.stability * 100)}% of resamples`)}</span>}
+          <span><span class="fit">{fit(m.similarity)}</span> <span class="small muted">{t('契合指数，50 表示无关', 'fit index, 50 means unrelated')}</span></span>
+          {index >= 0 && <span class="small muted">{t(`把误差算进去重算 400 次，有 ${Math.round(m.stability * 100)}% 仍在前三`, `In the top three in ${Math.round(m.stability * 100)}% of 400 recalculations within your margin of error`)}</span>}
         </div>
         <p>{p.line[lang]}</p>
         <div class="why">
@@ -96,12 +81,15 @@ export default function Report({ lang }: { lang: Lang }) {
     return () => removeEventListener('hashchange', read);
   }, []);
 
-  const result = useMemo(() => shared ?? (latest ? score(latest.answers) : null), [shared, latest]);
-  const matches = useMemo(() => (result ? rank(result) : []), [result]);
-  const mine = useMemo(() => (result ? vectorFrom(result.profile) : []), [result]);
+  const own = shared ? null : latest ?? null;
+  const story = useMemo(() => {
+    const result = shared ?? (latest ? score(latest.answers) : null);
+    return result && tell(result, shared ? null : latest.answers, lang);
+  }, [shared, latest]);
+  const mine = useMemo(() => (story ? vectorFrom(story.result.profile) : []), [story]);
 
   if (!ready) return <div class="wrap section" />;
-  if (!result) {
+  if (!story) {
     return (
       <div class="wrap section stack">
         <h1>{t('还没有结果', 'No result yet')}</h1>
@@ -111,34 +99,21 @@ export default function Report({ lang }: { lang: Lang }) {
     );
   }
 
-  const own = !shared && latest;
-  const q = own ? quality(latest.answers, latest.form, latest.times) : null;
+  const { result, matches } = story;
   const { type } = result;
-  const text = (types as Record<string, Record<Lang, string[]>>)[type.code][lang];
-  const family = familyOf(type.code);
-  const active = tensions.filter((x) => x.when(result.profile, result.stances, own ? latest.answers : {})).slice(0, 4);
-  const answered = own ? scenarios.filter((s) => typeof latest.answers[s.id] === 'string' && latest.answers[s.id] !== 'u') : [];
-  const opposite = matches[matches.length - 1];
-  const previous = own && history.length > 1 ? history[history.length - 2] : null;
-  const before = previous ? score(previous.answers) : null;
+  const q = own ? quality(own.answers, own.order, own.times) : null;
+  const previous = own && history.length > 1 ? score(history[history.length - 2].answers) : null;
   const flags = {
-    run: t('有很长一段连续选择了同一个答案。', 'There is a long run of identical answers.'),
-    bias: t('你几乎对所有陈述都偏向同一侧，包括互相对立的陈述。', 'You leaned the same way on nearly all statements, including opposing ones.'),
-    pace: t('作答速度很快，可能来不及读完题目。', 'You answered very quickly, perhaps too fast to read each question.'),
-    missing: t('有较多题目没有给出判断。', 'Many questions were left undecided.'),
+    run: t('有很长一段连续选了同一个答案。', 'There is a long run of identical answers.'),
+    bias: t('你对互相对立的说法也常常给出同样的态度。我们已经做了校正，但结果会粗一些。', 'You often took the same attitude to opposing statements. We corrected for it, but the result is rougher.'),
+    pace: t('答得很快，可能有些题没来得及细看。', 'You went very fast and may have skimmed some questions.'),
+    missing: t('不少题目选了无法判断，所以有些维度的依据比较少。', 'Many questions were left undecided, so some dimensions rest on little.'),
   };
-  const link = `${typeof location === 'undefined' ? '' : location.origin}${url(lang, '/result/')}#${encode(result)}`;
+  const link = `${location.origin}${url(lang, '/result/')}#${encode(result)}`;
+  const day = (own ? new Date(own.at) : new Date()).toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(t('链接已复制', 'Link copied')); } catch { prompt(t('复制这个链接', 'Copy this link'), link); }
-  };
-  const save = async () => {
-    const blob = await shareCard(result, matches, lang);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `NOEMA-${type.code}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
   const erase = () => {
     if (!confirm(t('删除这个浏览器里的全部评测记录？删除后无法恢复。', 'Delete every saved test in this browser? This cannot be undone.'))) return;
@@ -152,17 +127,17 @@ export default function Report({ lang }: { lang: Lang }) {
         <div class="stack">
           {shared && <p class="notice small">{t('这是别人分享的结果。', 'This is a result someone shared.')} <a href={url(lang, '/test/')}>{t('测测我自己', 'Take the test yourself')}</a></p>}
           <p class="code" aria-label={type.code}>{[...type.code].map((l, i) => <span class={type.unclear.includes(axes[i].id) ? 'dim' : ''}>{l}</span>)}</p>
-          <h1 style={{ fontSize: 'clamp(2rem,4.6vw,3.3rem)' }}>{text[0]}</h1>
-          <p class="lead" style={{ color: 'inherit' }}>{text[1]}</p>
+          <h1 style={{ fontSize: 'clamp(2rem,4.6vw,3.3rem)' }}>{story.name}</h1>
+          <p class="lead" style={{ color: 'inherit' }}>{story.thesis}</p>
           {type.unclear.length > 0 && (
             <p class="muted small measure">
-              {t(`颜色较浅的字母还不确定（${type.unclear.map((a) => axisById[a].name.zh).join('、')}）。换一天作答，你也可能得到 ${type.runnerUp}。`, `The paler letters are uncertain (${type.unclear.map((a) => axisById[a].name.en).join(', ')}). On another day you might come out as ${type.runnerUp}.`)}
+              {t(`浅色字母表示你在${type.unclear.map((a) => `“${axisById[a].name.zh}”`).join('、')}上还没有定下来。离你最近的另一个类型是 `, `Paler letters mark where you are still undecided: ${type.unclear.map((a) => axisById[a].name.en.toLowerCase()).join(', ')}. The next closest type is `)}
+              <a href={url(lang, `/types/${type.runnerUp.toLowerCase()}/`)}>{type.runnerUp}</a>{t('。', '.')}
             </p>
           )}
           <div class="row noprint">
-            <button class="btn" type="button" onClick={save}>{t('保存结果卡片', 'Save result card')}</button>
-            <button class="btn line" type="button" onClick={copy}>{t('复制分享链接', 'Copy share link')}</button>
-            <button class="plain" type="button" onClick={() => print()}>{t('打印或存为 PDF', 'Print or save as PDF')}</button>
+            <Export story={story} link={link} date={day} />
+            <button class="plain" type="button" onClick={copy}>{t('复制分享链接', 'Copy share link')}</button>
           </div>
           <p class="small muted" role="status">{copied}</p>
         </div>
@@ -177,35 +152,49 @@ export default function Report({ lang }: { lang: Lang }) {
 
       {q && q.flags.length > 0 && (
         <div class="notice stack" style={{ gap: '0.4rem' }}>
-          <strong>{t('这次结果的可信度较低', 'Treat this result with caution')}</strong>
+          <strong>{t('读结果之前，请先看这里', 'Before you read on')}</strong>
           {q.flags.map((f) => <span>{flags[f]}</span>)}
         </div>
       )}
 
       <section class="section" style={{ paddingBottom: 0 }}>
         <h2>{t('与你思路最接近的哲学家', 'The philosophers who think most like you')}</h2>
-        <p class="lead" style={{ margin: '1rem 0 0.75rem' }}>{t('根据九个维度的位置，以及你在自由意志和道德问题上选择的立场计算。文字是该哲学家在这一点上的主张。', 'Computed from your position on nine dimensions and your stated views on free will and ethics. The notes give each philosopher’s own position.')}</p>
+        <p class="lead" style={{ margin: '1rem 0 0.75rem' }}>
+          {result.focus.length > 0
+            ? t(`比较了你们在九个维度上的位置，并加重了你最看重的${result.focus.map((a) => `“${axisById[a].name.zh}”`).join('、')}。`, `Based on where you both stand on nine dimensions, with extra weight on what matters most to you: ${result.focus.map((a) => axisById[a].name.en.toLowerCase()).join(', ')}.`)
+            : t('比较了你们在九个维度上的位置。', 'Based on where you both stand on nine dimensions.')}
+          {t('下面的文字是哲学家本人在这一点上的主张。', ' The notes give each philosopher’s own position.')}
+        </p>
         <p class="small muted" style={{ marginBottom: '2rem' }}><i class="key" style={{ background: 'var(--cobalt)' }} />{t('哲学家的思纹', 'Their thought print')} &nbsp; <i class="key" style={{ background: 'var(--seal)' }} />{t('你的轮廓', 'Your outline')}</p>
-        {matches.slice(0, 3).map((m) => <MatchBlock key={m.philosopher.slug} m={m} result={result} lang={lang} />)}
+        {[0, 1, 2].map((i) => <MatchBlock key={matches[i].philosopher.slug} index={i} story={story} />)}
         <details style={{ borderTop: '1px solid var(--line)' }}>
           <summary>{t(`查看全部 ${matches.length} 位的排序`, `See all ${matches.length} in order`)}</summary>
           <ol class="rank small">{matches.map((m) => <li><a href={url(lang, `/philosophers/${m.philosopher.slug}/`)}>{m.philosopher.name[lang]}</a><span>{fit(m.similarity)}</span></li>)}</ol>
         </details>
       </section>
 
+      {story.voice && (
+        <section class="section" style={{ paddingBottom: 0 }}>
+          <h2>{t('你盲选的一段话', 'The words you picked blind')}</h2>
+          <blockquote class="quote">{story.voice.text}</blockquote>
+          <p class="lead">{voiceNote(story.voice, lang)}</p>
+        </section>
+      )}
+
       <section class="section" style={{ paddingBottom: 0 }}>
         <h2>{t('最值得你读的对手', 'The opponent most worth reading')}</h2>
         <p class="lead" style={{ margin: '1rem 0 2rem' }}>{t('与你分歧最大的人，往往最能检验你的理由。', 'The thinker furthest from you is often the best test of your reasons.')}</p>
-        <MatchBlock m={opposite} result={result} lang={lang} against />
+        <MatchBlock index={-1} story={story} />
       </section>
 
       <section class="section" style={{ paddingBottom: 0 }}>
         <h2>{t('你的九个维度', 'Your nine dimensions')}</h2>
-        <p class="lead" style={{ margin: '1rem 0 2rem' }}>{t('圆点是最可能的位置，色带是 80% 可信区间。色带跨过中线，说明倾向还不确定。', 'The dot marks your most likely position and the band an 80% interval. A band that crosses the centre means the lean is uncertain.')}</p>
+        <p class="lead" style={{ margin: '1rem 0 2rem' }}>{t('红点是最可能的位置，色带是 80% 可信区间。色带跨过中线，说明这一项还没有定下来。', 'The red dot is your most likely position and the band an 80% interval. If the band crosses the centre, the matter is not settled.')}</p>
         {axes.map((a) => {
           const s = result.scores[a.id];
           const lo = Math.max(-1, s.mean - Z80 * s.sd);
           const hi = Math.min(1, s.mean + Z80 * s.sd);
+          const why = own ? evidence(own.answers, s, lang) : null;
           return (
             <div class="axis" key={a.id}>
               <div>
@@ -219,31 +208,43 @@ export default function Report({ lang }: { lang: Lang }) {
                   <span class="pt" style={{ left: `${(s.mean + 1) * 50}%` }} />
                 </div>
               </div>
-              <div class="stack" style={{ gap: '0.6rem' }}><p>{a.read[level(s)][lang]}</p><p class="small muted">{a.caveat[lang]}</p></div>
+              <div class="stack" style={{ gap: '0.75rem' }}>
+                <p>{a.read[level(s)][lang]}</p>
+                <p class="probe">{a.probe[level(s)][lang]}</p>
+                {why && why.pushed.length + why.pulled.length > 0 && (
+                  <details class="proof small">
+                    <summary>{t('依据你的哪些回答', 'Which answers led here')}</summary>
+                    <ul>
+                      {why.pushed.map((e) => <li>{evidenceText(e, lang)}</li>)}
+                      {why.pulled.map((e) => <li>{t('但', 'But: ')}{evidenceText(e, lang)}</li>)}
+                    </ul>
+                  </details>
+                )}
+              </div>
             </div>
           );
         })}
       </section>
 
-      {active.length > 0 && (
+      {story.tensions.length > 0 && (
         <section class="section" style={{ paddingBottom: 0 }}>
           <h2>{t('你的立场里有意思的张力', 'Productive tensions in your views')}</h2>
           <p class="lead" style={{ marginTop: '1rem' }}>{t('这些不是错误，而是哲学家真正争论过的地方。', 'These are not mistakes. They are places philosophers have really argued over.')}</p>
-          <div class="cards">{active.map((x) => <div key={x.id}><h3>{x.title[lang]}</h3><p>{x.text[lang]}</p></div>)}</div>
+          <div class="cards">{story.tensions.map((x) => <div key={x.id}><h3>{x.title[lang]}</h3><p>{x.text[lang]}</p></div>)}</div>
         </section>
       )}
 
-      {answered.length > 0 && own && (
+      {story.survey.length > 0 && own && (
         <section class="section" style={{ paddingBottom: 0 }}>
           <h2>{t('同样的问题，专业哲学家怎么答', 'How professional philosophers answered')}</h2>
-          <p class="lead" style={{ marginTop: '1rem' }}>{t('数据来自 2020 年 PhilPapers 调查，1785 名哲学家参与。比例为“接受或倾向于”某一答案，余下的人给出了其他回答。红色是你的选择。', 'From the 2020 PhilPapers Survey of 1,785 philosophers. Figures show who accepts or leans toward each answer; the rest answered otherwise. Red marks your choice.')}</p>
+          <p class="lead" style={{ marginTop: '1rem' }}>{t('数据来自 2020 年 PhilPapers 调查，1785 名哲学家参与。比例是接受或倾向于某一答案的人，其余的人给出了别的回答。红色是你的选择。', 'From the 2020 PhilPapers Survey of 1,785 philosophers. Figures show who accepts or leans toward each answer; the rest answered otherwise. Red marks your choice.')}</p>
           <div class="survey">
-            {answered.map((s) => (
+            {story.survey.map((s) => (
               <div key={s.id}>
                 <h3>{s.title[lang]}</h3>
                 {s.options.map((o) => (
-                  <div class={`opt small${latest.answers[s.id] === o.id ? ' mine' : ''}`}>
-                    <span>{o.label[lang].split(lang === 'zh' ? '：' : ':')[0]}</span><span>{Math.round(o.survey)}%</span>
+                  <div class={`opt small${own.answers[s.id] === o.id ? ' mine' : ''}`}>
+                    <span>{o.term[lang]}</span><span>{Math.round(o.survey)}%</span>
                     <div class="meter"><i style={{ width: `${o.survey}%` }} /></div>
                   </div>
                 ))}
@@ -254,15 +255,15 @@ export default function Report({ lang }: { lang: Lang }) {
       )}
 
       <section class="section" style={{ paddingBottom: 0 }}>
-        <h2>{t(`你的家族：${family.name.zh}`, `Your family: ${family.name.en}`)}</h2>
-        <p class="lead" style={{ marginTop: '1rem' }}>{family.essay[lang]}</p>
-        <p style={{ marginTop: '1rem' }}><a href={url(lang, `/types/#${family.key}`)}>{t('查看全部 64 种类型', 'Browse all 64 types')}</a></p>
+        <h2>{t(`你的家族：${story.family.name}`, `Your family: ${story.family.name}`)}</h2>
+        <p class="lead" style={{ marginTop: '1rem' }}>{story.family.essay}</p>
+        <p style={{ marginTop: '1rem' }}><a href={url(lang, `/types/#${story.family.key}`)}>{t('查看全部 64 种类型', 'Browse all 64 types')}</a></p>
       </section>
 
       <section class="section" style={{ paddingBottom: 0 }}>
         <h2>{t('从这里读起', 'Where to start reading')}</h2>
         <div class="cards">
-          {[...matches.slice(0, 3), opposite].map((m, i) => (
+          {[...matches.slice(0, 3), story.opposite].map((m, i) => (
             <div key={m.philosopher.slug}>
               <h3>{m.philosopher.works[0][lang]}</h3>
               <p class="muted">{m.philosopher.name[lang]}{i === 3 ? t('，你的对手', ', your opponent') : ''}</p>
@@ -276,9 +277,12 @@ export default function Report({ lang }: { lang: Lang }) {
         <section class="section noprint" style={{ paddingBottom: 0 }}>
           <h2>{t('这次作答', 'This attempt')}</h2>
           <p class="lead" style={{ marginTop: '1rem' }}>
-            {t(`你回答了 ${q.answered} 题，其中 ${q.unsure} 题选择无法判断。`, `You answered ${q.answered} questions and marked ${q.unsure} as undecidable.`)}
-            {before && t(` 与上一次相比，类型代码有 ${[...before.type.code].filter((l, i) => l === type.code[i]).length} 个字母相同（上次是 ${before.type.code}）。`, ` Compared with last time, ${[...before.type.code].filter((l, i) => l === type.code[i]).length} of 6 letters match (it was ${before.type.code}).`)}
-            {!before && t('过几周再测一次，这里会显示两次结果的差别。', ' Take it again in a few weeks and this section will show what changed.')}
+            {q.unsure > 0
+              ? t(`你回答了 ${q.answered} 题，其中 ${q.unsure} 题选了无法判断。`, `You answered ${q.answered} questions and marked ${q.unsure} as undecided.`)
+              : t(`你回答了全部 ${q.answered} 题。`, `You answered all ${q.answered} questions.`)}
+            {previous
+              ? t(`上一次你是 ${previous.type.code}，六个字母中有 ${[...previous.type.code].filter((l, i) => l === type.code[i]).length} 个相同。`, ` Last time you were ${previous.type.code}, and ${[...previous.type.code].filter((l, i) => l === type.code[i]).length} of the six letters match.`)
+              : t('过几周再测一次，这里会显示你的想法有没有变化。', ' Take it again in a few weeks and see here whether your views have moved.')}
           </p>
           <div class="row" style={{ marginTop: '1.25rem' }}>
             <a class="btn line" href={url(lang, '/test/')}>{t('重新评测', 'Take it again')}</a>

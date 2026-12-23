@@ -1,7 +1,8 @@
-import { itemById, orderedItems } from '../data/items';
+import { itemById, items } from '../data/items';
 import { scenarioById, scenarios } from '../data/scenarios';
 import { AXES, CORE, type AxisId, type Profile, type Stances } from './types';
 import { axisById } from '../data/axes';
+import { voices } from '../data/voices';
 
 export type Form = 'short' | 'full';
 /** Statements hold -3..3, scenarios hold an option id, 'u' means "cannot decide". */
@@ -25,9 +26,13 @@ export interface AxisScore {
  */
 export const MODEL = {
   priorSd: 0.5,
-  noiseSd: 0.65,
+  noiseSd: 0.7,
   noiseDf: 6,
   clearProbability: 0.8,
+  /** Pairs at which the agreement correction reaches half strength. */
+  styleHalf: 6,
+  /** Typical root mean square answer, the reference for the stretch. */
+  typicalSpread: 0.58,
 } as const;
 
 export function normalCdf(z: number): number {
@@ -50,12 +55,44 @@ export function estimate(axis: AxisId, x: number[]): AxisScore {
   return { axis, mean, sd, n, pRight: normalCdf(mean / sd) };
 }
 
+/** How this person uses the scale, apart from what they think. */
+export interface Style {
+  /** General tendency to agree, on the -1..1 scale. */
+  agreement: number;
+  /** Multiplier that brings very cautious or very emphatic answering toward a common scale. */
+  stretch: number;
+}
+
+const partners = items.filter((i) => i.key === -1).map((i) => [i.id, i.id.replace(/a$/, 'b')] as const);
+
+export function style(answers: Answers): Style {
+  // Two opposing statements should cancel. What is left over, averaged across pairs, is yes- or no-saying.
+  const sums: number[] = [];
+  for (const [a, b] of partners) {
+    const x = answers[a];
+    const y = answers[b];
+    if (typeof x === 'number' && typeof y === 'number') sums.push((x + y) / 6);
+  }
+  const n = sums.length;
+  const agreement = n ? sums.reduce((p, c) => p + c, 0) / (n + MODEL.styleHalf) : 0;
+
+  const spread = items.flatMap((i) => {
+    const v = answers[i.id];
+    return typeof v === 'number' ? [(v / 3 - agreement) ** 2] : [];
+  });
+  if (spread.length < 18) return { agreement, stretch: 1 };
+  const rms = Math.sqrt(spread.reduce((p, c) => p + c, 0) / spread.length);
+  const stretch = Math.max(0.88, Math.min(1.3, Math.sqrt(MODEL.typicalSpread / Math.max(0.05, rms))));
+  return { agreement, stretch };
+}
+
 export function observations(answers: Answers): Record<AxisId, number[]> {
   const obs = Object.fromEntries(AXES.map((a) => [a, [] as number[]])) as Record<AxisId, number[]>;
+  const { agreement, stretch } = style(answers);
   for (const [id, value] of Object.entries(answers)) {
     const item = itemById.get(id);
     if (item) {
-      if (typeof value === 'number') obs[item.axis].push((item.key * value) / 3);
+      if (typeof value === 'number') obs[item.axis].push(Math.max(-1, Math.min(1, item.key * (value / 3 - agreement) * stretch)));
       continue;
     }
     const scenario = scenarioById.get(id);
@@ -81,41 +118,38 @@ export interface Quality {
   unsure: number;
   /** Longest run of the same raw answer. */
   longestRun: number;
-  /** Mean raw agreement across balanced items, -1..1. Near 0 when there is no yes- or no-saying. */
+  /** Estimated yes-saying (positive) or no-saying (negative). */
   agreementBias: number;
   /** Median seconds per question, if timed. */
   pace: number | null;
   flags: ('run' | 'bias' | 'pace' | 'missing')[];
 }
 
-export function quality(answers: Answers, form: Form, times: number[] = []): Quality {
-  const order = orderedItems(form);
-  const total = order.length + (form === 'full' ? scenarios.length : 0);
+export function quality(answers: Answers, order: string[], times: number[] = []): Quality {
   let run = 0;
   let longestRun = 0;
   let last: unknown = null;
-  let sum = 0;
-  let count = 0;
-  for (const item of order) {
-    const a = answers[item.id];
-    if (typeof a !== 'number') { run = 0; last = null; continue; }
-    run = a === last ? run + 1 : 1;
+  let unsure = 0;
+  let answered = 0;
+  for (const id of order) {
+    const a = answers[id];
+    if (a === undefined) continue;
+    answered += 1;
+    if (a === 'u') unsure += 1;
+    if (!itemById.has(id)) continue;
+    run = typeof a === 'number' && a === last ? run + 1 : 1;
     last = a;
-    longestRun = Math.max(longestRun, run);
-    sum += a / 3;
-    count += 1;
+    if (typeof a === 'number') longestRun = Math.max(longestRun, run);
   }
-  const values = Object.values(answers);
-  const unsure = values.filter((v) => v === 'u').length;
-  const agreementBias = count ? sum / count : 0;
+  const agreementBias = style(answers).agreement;
   const sorted = [...times].sort((a, b) => a - b);
   const pace = sorted.length >= 10 ? sorted[Math.floor(sorted.length / 2)] : null;
   const flags: Quality['flags'] = [];
   if (longestRun >= 9) flags.push('run');
-  if (Math.abs(agreementBias) > 0.4) flags.push('bias');
-  if (pace !== null && pace < 2) flags.push('pace');
-  if (values.length - unsure < total * 0.7) flags.push('missing');
-  return { answered: values.length, total, unsure, longestRun, agreementBias, pace, flags };
+  if (Math.abs(agreementBias) > 0.3) flags.push('bias');
+  if (pace !== null && pace < 1.6) flags.push('pace');
+  if (answered - unsure < order.length * 0.7) flags.push('missing');
+  return { answered, total: order.length, unsure, longestRun, agreementBias, pace, flags };
 }
 
 export interface TypeCall {
@@ -151,17 +185,25 @@ export interface Result {
   profile: Profile;
   stances: Stances;
   type: TypeCall;
+  /** Axes the person said matter most to them, at most three. */
+  focus: AxisId[];
+  /** Philosopher whose unnamed summary they picked. */
+  voice?: string;
 }
 
-export function resultFrom(scores: Record<AxisId, AxisScore>, picked: Stances): Result {
+export function resultFrom(scores: Record<AxisId, AxisScore>, picked: Stances, focus: AxisId[] = [], voice?: string): Result {
   const profile = Object.fromEntries(AXES.map((a) => [a, scores[a].mean])) as Profile;
-  return { scores, profile, stances: picked, type: callType(scores) };
+  return { scores, profile, stances: picked, type: callType(scores), focus, voice };
 }
+
+export const focusOf = (answers: Answers): AxisId[] =>
+  AXES.filter((a) => String(answers.focus ?? '').split(',').includes(a)).slice(0, 3);
 
 export function score(answers: Answers): Result {
   const obs = observations(answers);
   const scores = Object.fromEntries(AXES.map((a) => [a, estimate(a, obs[a])])) as Record<AxisId, AxisScore>;
-  return resultFrom(scores, stances(answers));
+  const voice = typeof answers.voice === 'string' && answers.voice in voices ? answers.voice : undefined;
+  return resultFrom(scores, stances(answers), focusOf(answers), voice);
 }
 
 /** 0..100 display position. */

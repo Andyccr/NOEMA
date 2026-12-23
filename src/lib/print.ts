@@ -33,15 +33,19 @@ export interface PrintOptions {
   overlay?: { values: number[]; color: string };
 }
 
-function trace(ctx: CanvasRenderingContext2D, c: number, r: number, values: number[], t: number, phase: number, steps: number) {
-  ctx.beginPath();
-  for (let i = 0; i <= steps; i++) {
+/** Points of ring `t`, as offsets from the centre in units of the outer radius. */
+export function ring(values: number[], t: number, phase: number, steps: number): [number, number][] {
+  return Array.from({ length: steps }, (_, i) => {
     const turn = i / steps;
     const a = turn * TAU - Math.PI / 2;
-    const d = radius(values, t, turn, phase) * r;
-    if (i === 0) ctx.moveTo(c + Math.cos(a) * d, c + Math.sin(a) * d);
-    else ctx.lineTo(c + Math.cos(a) * d, c + Math.sin(a) * d);
-  }
+    const d = radius(values, t, turn, phase);
+    return [Math.cos(a) * d, Math.sin(a) * d];
+  });
+}
+
+function trace(ctx: CanvasRenderingContext2D, c: number, r: number, values: number[], t: number, phase: number, steps: number) {
+  ctx.beginPath();
+  for (const [x, y] of ring(values, t, phase, steps)) ctx.lineTo(c + x * r, c + y * r);
   ctx.closePath();
   ctx.stroke();
 }

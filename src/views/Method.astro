@@ -1,24 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 import sim from '../data/simulation.json';
+import { axes } from '../data/axes';
 import { items } from '../data/items';
 import { philosophers } from '../data/philosophers';
 import { scenarios } from '../data/scenarios';
+import { MAX_FOLLOW_UPS } from '../lib/flow';
+import { EVIDENCE_HALF, FOCUS_WEIGHT, STANCE_WEIGHT } from '../lib/match';
 import { MODEL } from '../lib/score';
-import { EVIDENCE_HALF, STANCE_WEIGHT } from '../lib/match';
 import type { Lang } from '../lib/types';
 import { pick } from '../lib/url';
 const { lang } = Astro.props as { lang: Lang };
 const t = pick(lang);
+const f = sim.full;
+const q = sim.short;
 const rows: [string, string, string][] = [
-  [t('仿哲学家作答，本人进入前三', 'Simulated follower: right philosopher in top three'), `${sim.short.recoveryTop3}%`, `${sim.full.recoveryTop3}%`],
-  [t('仿哲学家作答，本人排第一', 'Simulated follower: right philosopher first'), `${sim.short.recoveryTop1}%`, `${sim.full.recoveryTop1}%`],
-  [t('同一人两次作答，维度分数的相关', 'Same person twice: correlation of scores'), `${sim.short.retestCorrelation}`, `${sim.full.retestCorrelation}`],
-  [t('同一人两次作答，单个字母一致', 'Same person twice: a given letter agrees'), `${sim.short.letterAgreement}%`, `${sim.full.letterAgreement}%`],
-  [t('同一人两次作答，六个字母全部一致', 'Same person twice: all six letters agree'), `${sim.short.sameCode}%`, `${sim.full.sameCode}%`],
-  [t('标为清晰的字母，方向正确', 'Letters marked clear that are right'), `${sim.short.clearLetterCorrect}%`, `${sim.full.clearLetterCorrect}%`],
-  [t('80% 区间实际覆盖真实位置', '80% interval contains the true position'), `${sim.short.interval80Coverage}%`, `${sim.full.interval80Coverage}%`],
+  [t('按某位哲学家的立场作答，结果的前三位里有这个人', 'Answer like a given philosopher, and they come out in the top three'), `${q.recoveryTop3}%`, `${f.recoveryTop3}%`],
+  [t('按某位哲学家的立场作答，这个人排在第一', 'Answer like a given philosopher, and they come out first'), `${q.recoveryTop1}%`, `${f.recoveryTop1}%`],
+  [t('同一个人答两次，九个分数的相关', 'Same respondent twice: correlation of the nine scores'), `${q.retestCorrelation}`, `${f.retestCorrelation}`],
+  [t('同一个人答两次，前三位里至少有一位相同', 'Same respondent twice: at least one shared name in the top three'), `${q.top3Overlap}%`, `${f.top3Overlap}%`],
+  [t('同一个人答两次，某个字母相同', 'Same respondent twice: a given letter agrees'), `${q.letterAgreement}%`, `${f.letterAgreement}%`],
+  [t('同一个人答两次，六个字母全部相同', 'Same respondent twice: all six letters agree'), `${q.sameCode}%`, `${f.sameCode}%`],
+  [t('深色字母与真实方向一致', 'Dark letters that match the true direction'), `${q.clearLetterCorrect}%`, `${f.clearLetterCorrect}%`],
 ];
+const themes = axes.map((a) => ({ axis: a, themes: [...new Map(items.filter((i) => i.axis === a.id).map((i) => [i.pair, i.theme[lang]])).values()] }));
+const main = items.filter((i) => i.use !== 'reserve').length;
 const refs: [string, string][] = [
   ['Bourget, D., & Chalmers, D. J. (2023). Philosophers on Philosophy: The 2020 PhilPapers Survey. Philosophers’ Imprint, 23(11).', 'https://survey2020.philpeople.org/'],
   ['Yaden, D. B., & Anderson, D. E. (2021). The psychology of philosophy: Associating philosophical views with psychological traits in professional philosophers. Philosophical Psychology.', 'https://philarchive.org/rec/YADTPO-2'],
@@ -28,49 +34,63 @@ const refs: [string, string][] = [
   ['Stanford Encyclopedia of Philosophy.', 'https://plato.stanford.edu/'],
 ];
 ---
-<Base lang={lang} path="/method/" title={t('方法与局限', 'Method and limits')} description={t('题目、计分、匹配算法、模拟检验和局限的完整说明。', 'Items, scoring, matching, simulation checks and limits, in full.')}>
+<Base lang={lang} path="/method/" title={t('方法', 'Method')} description={t('题目、计分、哲学家匹配和模拟检验的完整说明。', 'Questions, scoring, matching and simulation, explained in full.')}>
   <div class="wrap">
     <header class="page-head">
-      <h1>{t('它怎么计算，又有哪些局限', 'How it works, and where it falls short')}</h1>
-      <p class="lead">{t('所有规则都公开。这里写明哪些来自数据，哪些是设计上的判断。', 'Every rule is public. This page says which parts come from data and which are design judgements.')}</p>
+      <h1>{t('题目、计分和匹配是怎么做的', 'How the questions, scores and matches work')}</h1>
+      <p class="lead">{t('所有规则都公开。想知道自己的结果从哪里来，这一页都能查到。', 'Every rule is public. If you want to know where your result came from, it is all on this page.')}</p>
     </header>
     <div class="prose">
       <h2>{t('题目', 'Questions')}</h2>
-      <p>{t(`完整版有 ${items.length} 道陈述题和 ${scenarios.length} 道哲学问题。每个维度 6 道陈述题，其中 3 道正向、3 道反向，因此习惯性地点“同意”不会把分数推向任何一边。快速版每个维度取 4 道，同样正反各半。题目为原创，参考了哲学文献中的经典争论，以及自由意志、功利主义等已有量表的编写思路，没有照搬量表原题。`, `The full version has ${items.length} statements and ${scenarios.length} philosophical questions. Each dimension has six statements, three worded each way, so a habit of agreeing pushes the score nowhere. The short version uses four per dimension, balanced the same way. The items are original. They draw on classic disputes and on how existing scales for free will and utilitarianism are built, without copying items.`)}</p>
-      <p>{t('“无法判断”不计分。相容论和德性伦理不在任何一条线的中点，所以单独记录，再用于匹配。体验机和传送机只用于对照，不计分。', '“Cannot decide” is not scored. Compatibilism and virtue ethics are not the midpoint of any line, so they are recorded separately and used in matching. The experience machine and the teletransporter are for comparison only.')}</p>
-
-      <h2>{t('计分', 'Scoring')}</h2>
-      <p>{t('每个回答换算到 −1 到 1 之间。维度分数不是简单平均，而是贝叶斯估计：答得越少、越前后不一，分数越靠近中点，区间也越宽。', 'Each answer is mapped to a value from −1 to 1. A dimension score is a Bayesian estimate, not a plain average: fewer or less consistent answers pull it toward the centre and widen the interval.')}</p>
-      <p class="formula">{t('位置 =（n × 均值 ÷ 噪声方差）÷（1 ÷ 先验方差 + n ÷ 噪声方差）', 'position = (n × mean ÷ noise variance) ÷ (1 ÷ prior variance + n ÷ noise variance)')}</p>
-      <p>{t(`先验标准差取 ${MODEL.priorSd}，噪声标准差的初始值取 ${MODEL.noiseSd}，再与你自己的作答离散度合并。这些数值是设计假设，不是从样本估计来的。字母取分数所在的一侧；如果方向正确的概率低于 ${MODEL.clearProbability * 100}%，字母会显示得较浅。`, `The prior standard deviation is ${MODEL.priorSd}. The noise standard deviation starts at ${MODEL.noiseSd} and is pooled with the spread of your own answers. These are design assumptions, not estimates from a sample. A letter follows the side your score falls on and is shown paler when the probability of that side is under ${MODEL.clearProbability * 100}%.`)}</p>
-
-      <h2>{t('哲学家匹配', 'Matching philosophers')}</h2>
-      <p>{t(`${philosophers.length} 位哲学家在各维度上按 −2 到 2 编码，每一项都写明文本依据。有争议的解读权重减半，不适用的维度不编码。契合度一半来自立场的形状（加权余弦相似度），一半来自距离（加权均方根差）。自由意志与道德立场各按 ${STANCE_WEIGHT} 个维度的权重加入。`, `The ${philosophers.length} philosophers are coded from −2 to 2 on each dimension with the textual grounds stated. Contested readings get half weight, and dimensions that do not apply are not coded. Fit is half shape (weighted cosine similarity) and half distance (weighted root mean square difference). Stated views on free will and ethics each count as ${STANCE_WEIGHT} of a dimension.`)}</p>
-      <p>{t(`可比较的内容越少，契合度越向中性收缩（半值点为 ${EVIDENCE_HALF} 个维度）。随后按你的分数误差重新抽样 400 次，统计每位哲学家留在前三的比例，这就是报告中的稳定度。契合指数是 0 到 100 的相对指标，不是概率。`, `The less there is to compare, the more the fit shrinks toward neutral (half weight at ${EVIDENCE_HALF} dimensions). Your profile is then resampled 400 times within its error, and the share of times a philosopher stays in the top three is reported as stability. The fit index runs from 0 to 100 and is not a probability.`)}</p>
-
-      <h2>{t('模拟检验', 'Simulation check')}</h2>
-      <p>{t('下表用程序生成的虚拟作答者检验算法是否自洽。它只说明计算本身可靠，不能代替真人数据。', 'The table tests the algorithm on computer-generated respondents. It shows the arithmetic holds together. It is no substitute for data from real people.')}</p>
+      <p>{t(`每个维度分成五个主题，每个主题从对立的两边各问一次。这样，习惯点“同意”的人和习惯点“不同意”的人都不会被带偏。完整版先问 ${main} 道陈述题和 ${scenarios.length} 道哲学难题，快速版先问 36 道陈述题。`, `Each dimension has five themes, and each theme is asked once from either side, so neither habitual agreers nor habitual disagreers are led astray. The full version starts with ${main} statements and ${scenarios.length} philosophical puzzles, the short one with 36 statements.`)}</p>
+      <p>{t(`主要问题答完后，系统会找出你最拿不准的维度，再追问最多 ${MAX_FOLLOW_UPS} 道。已经清楚的地方就不再打扰你。`, `Once the main questions are done, the test finds the dimensions where you are least decided and asks up to ${MAX_FOLLOW_UPS} more. Where you are already clear, it leaves you alone.`)}</p>
       <div class="scroll">
         <table class="data">
-          <thead><tr><th scope="col">{t('指标', 'Measure')}</th><th scope="col">{t('快速版', 'Short')}</th><th scope="col">{t('完整版', 'Full')}</th></tr></thead>
+          <thead><tr><th scope="col">{t('维度', 'Dimension')}</th><th scope="col">{t('五个主题', 'Five themes')}</th></tr></thead>
+          <tbody>{themes.map((x) => <tr><th scope="row">{x.axis.name[lang]}</th><td>{x.themes.join(t('、', ', '))}</td></tr>)}</tbody>
+        </table>
+      </div>
+
+      <h2>{t('计分', 'Scoring')}</h2>
+      <p>{t('计分分三步。', 'Scoring takes three steps.')}</p>
+      <ul>
+        <li>{t('先校正答题习惯。同一主题的两道题立场相反，两个回答加起来应当接近零，多出来的部分就是习惯性同意或反对，会从每道题里扣掉。用词偏重或偏轻的人，也会被拉回相近的尺度。', 'First, answering habits are corrected. The two items on a theme oppose each other, so your two answers should roughly cancel. What is left over is a habit of agreeing or disagreeing, and it is taken out of every item. People who answer very strongly or very mildly are brought toward a common scale.')}</li>
+        <li>{t('再估计位置。每个维度用贝叶斯方法估计：回答越多、越一致，分数越明确，区间越窄。', 'Next, your position is estimated with a Bayesian model: the more answers and the more consistent they are, the clearer the score and the narrower the interval.')}</li>
+        <li>{t(`最后决定字母。分数落在哪一侧，就取哪一侧的字母。如果把握不到 ${MODEL.clearProbability * 100}%，字母会显示成浅色，并告诉你离得最近的另一个类型。`, `Last come the letters. Each follows the side your score falls on. When that side is less than ${MODEL.clearProbability * 100}% certain, the letter is shown paler and you are told the next closest type.`)}</li>
+      </ul>
+      <p class="formula">{t('位置 =（n × 平均回答 ÷ 噪声方差）÷（1 ÷ 先验方差 + n ÷ 噪声方差）', 'position = (n × mean answer ÷ noise variance) ÷ (1 ÷ prior variance + n ÷ noise variance)')}</p>
+      <p class="small muted">{t(`先验标准差 ${MODEL.priorSd}，噪声标准差以 ${MODEL.noiseSd} 为起点，再与你自己回答的离散程度合并。`, `Prior standard deviation ${MODEL.priorSd}. The noise standard deviation starts at ${MODEL.noiseSd} and is pooled with the spread of your own answers.`)}</p>
+      <p>{t('相容论和德性伦理不在任何一条线的中点上，所以单独记录，在匹配时使用。体验机和传送机只用来和专业哲学家对照。选“无法判断”不会影响分数。', 'Compatibilism and virtue ethics are not the midpoint of any line, so they are recorded separately and used in matching. The experience machine and the teletransporter serve only for comparison with professional philosophers. “Cannot decide” leaves your scores untouched.')}</p>
+
+      <h2>{t('哲学家匹配', 'Matching philosophers')}</h2>
+      <p>{t(`${philosophers.length} 位哲学家在各个维度上的位置由编辑根据文本给出，从 −2 到 2，每一项都附有依据。有争议的解读只算一半，不适合套用的维度留空。`, `Editors placed ${philosophers.length} philosophers on each dimension from −2 to 2 on the basis of the texts, with grounds given for each. Contested readings count for half, and dimensions that do not fit are left blank.`)}</p>
+      <ul>
+        <li>{t('契合指数一半看立场的形状是否相似，一半看距离是否接近。', 'Half of the fit index is whether your positions have the same shape, and half is how close they are.')}</li>
+        <li>{t(`你最看重的问题，权重是其他问题的 ${FOCUS_WEIGHT} 倍。自由意志和道德上的明确立场，各算 ${STANCE_WEIGHT} 个维度。`, `The questions you care about most count ${FOCUS_WEIGHT} times as much. Explicit stances on free will and ethics each count as ${STANCE_WEIGHT} of a dimension.`)}</li>
+        <li>{t('有些人的立场比较温和，和谁都有几分像。系统会扣除这种“大众脸”效应，让匹配更能说明你的特点。', 'Some thinkers hold moderate views and resemble almost everyone a little. The index corrects for that, so a match says something about you in particular.')}</li>
+        <li>{t(`可以比较的维度越少，指数越靠近 50（半值点为 ${EVIDENCE_HALF} 个维度）。`, `The fewer dimensions there are to compare, the closer the index stays to 50 (half weight at ${EVIDENCE_HALF} dimensions).`)}</li>
+        <li>{t('你盲选的那段话会给对应的哲学家小幅加分。', 'The words you pick blind give their philosopher a small lift.')}</li>
+      </ul>
+      <p>{t('最后，在你的误差范围内重新计算 400 次，看每位哲学家有多少次留在前三。报告里的百分比就是这样来的。契合指数是相对的，不是概率。', 'Finally the ranking is recalculated 400 times within your margin of error to see how often each philosopher stays in the top three. That is the percentage in your report. The fit index is relative and is not a probability.')}</p>
+
+      <h2>{t('模拟检验', 'Simulation')}</h2>
+      <p>{t(`我们用程序生成了几千名虚拟作答者，让他们有不同的观点、不同的答题习惯，也会犹豫和出错，再看系统能不能还原他们本来的立场。平均每人会遇到 ${Math.round(f.followUps)} 道追问。`, `We generated thousands of virtual respondents with different views and answering habits, who also hesitate and slip, and checked whether the system recovers what they really hold. Each meets about ${Math.round(f.followUps)} follow-ups.`)}</p>
+      <div class="scroll">
+        <table class="data">
+          <thead><tr><th scope="col">{t('虚拟作答者的结果', 'Results with virtual respondents')}</th><th scope="col">{t('快速版', 'Short')}</th><th scope="col">{t('完整版', 'Full')}</th></tr></thead>
           <tbody>{rows.map(([a, b, c]) => <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>)}</tbody>
         </table>
       </div>
-      <p>{t('注意六个字母全部一致的比例并不高。把连续分数切成两半，靠近中线的人很容易换边，这是所有类型测评的共同弱点。因此报告以连续分数和哲学家匹配为主，类型代码只作摘要。', 'Note how seldom all six letters agree. Cutting continuous scores in half lets anyone near the middle switch sides, a weakness shared by every type test. That is why the report leads with scores and matches and treats the code as shorthand.')}</p>
+      <p>{t('六个字母要全部相同很难，因为靠近中线的人稍有变化就会换边。所以报告把连续分数和哲学家匹配放在前面，类型代码是方便记忆的名字。', 'All six letters seldom agree, because anyone near the middle switches sides with a small change. That is why the report leads with scores and matches, and the code serves as a memorable name.')}</p>
 
-      <h2>{t('专业哲学家数据', 'Data on professional philosophers')}</h2>
-      <p>{t('对照数据来自 Bourget 与 Chalmers 主持的 2020 年 PhilPapers 调查：7685 名目标哲学家中有 1785 名完成（约 23%）。样本以英语世界的学术哲学家为主，不代表公众，也不代表所有哲学传统。本站题目的中文表述与原问卷不同，对照只供参考。', 'Comparison figures come from the 2020 PhilPapers Survey run by Bourget and Chalmers: 1,785 of 7,685 targeted philosophers completed it (about 23%). They are mostly academics in the English-speaking world and represent neither the public nor every tradition. Our wording also differs from the original, so treat comparisons as a guide.')}</p>
+      <h2>{t('专业哲学家的回答', 'How professional philosophers answered')}</h2>
+      <p>{t('对照数据来自 Bourget 和 Chalmers 主持的 2020 年 PhilPapers 调查，受邀的 7685 名哲学家中有 1785 名完成。参与者以英语世界的学院哲学家为主。本站为了好懂改写了问题的表述，与原问卷不完全相同。', 'Comparison figures come from the 2020 PhilPapers Survey run by Bourget and Chalmers, completed by 1,785 of 7,685 invited philosophers, mostly academics in the English-speaking world. We reworded the questions to make them easier to read, so they differ from the original.')}</p>
 
-      <h2>{t('局限', 'Limits')}</h2>
-      <ul>
-        <li>{t('题库还没有经过真人样本的信度和效度研究，所以本站不提供百分位，也不声称“科学认证”。', 'The items have not been through reliability or validity studies with real people, so there are no percentiles and no claim of scientific certification.')}</li>
-        <li>{t('哲学家的编码由编辑完成，尚无多位专家独立评分。换一位编码者，结果会有出入。', 'Philosophers were coded editorially, without independent ratings by several experts. Another coder would differ in places.')}</li>
-        <li>{t('把两千多年的思想放进九条线必然有损失。龙树、庄子这类质疑问题本身的思想家损失最大。', 'Fitting over two thousand years of thought onto nine lines loses a great deal, most of all for thinkers such as Nāgārjuna and Zhuangzi who question the questions.')}</li>
-        <li>{t('结果不是人格、智力或心理健康评估，不应用于招聘、诊断或筛选。', 'Results do not assess personality, intelligence or mental health and should not be used for hiring, diagnosis or selection.')}</li>
-      </ul>
+      <h2>{t('怎样看待匹配结果', 'Reading your matches')}</h2>
+      <p>{t('把两千多年的思想放进九条线，一定会有取舍。龙树和庄子这样质疑问题本身的思想家，损失尤其大。把匹配当作一份阅读邀请：先去读那个最像你的人，再去读那个最不像你的人。', 'Fitting over two thousand years of thought onto nine lines means leaving things out, most of all for thinkers such as Nāgārjuna and Zhuangzi who question the questions. Take a match as an invitation to read: first the one most like you, then the one least like you.')}</p>
 
       <h2>{t('隐私', 'Privacy')}</h2>
-      <p>{t('计算全部在你的浏览器里完成。本站没有账号，也不上传答案。记录存在本机，可以在报告页删除。分享链接只包含九个分数和两项立场，不包含答案。网站托管在 GitHub Pages，域名经过 Cloudflare，后者会在页面中加入自己的访问统计脚本，记录页面访问和加载性能。两家都可能按各自的政策保留访问日志。', 'Everything is computed in your browser. There are no accounts, and answers are never uploaded. Records are kept on your device and can be deleted from the report page. A share link holds nine scores and two stances, not your answers. The site is hosted on GitHub Pages behind Cloudflare, which adds its own analytics script to record page visits and loading performance. Both may keep access logs under their own policies.')}</p>
+      <p>{t('计算、图片和 PDF 都在你的浏览器里完成。本站没有账号，也不上传答案。记录存在本机，可以在报告页删除。分享链接和图片上的二维码包含九个分数、你的立场、最看重的问题和盲选结果，不包含具体答案。网站托管在 GitHub Pages，域名经过 Cloudflare，后者会在页面中加入自己的访问统计脚本，记录页面访问和加载性能。两家都可能按各自的政策保留访问日志。', 'Scores, images and PDFs are all made in your browser. There are no accounts, and answers are never uploaded. Records are kept on your device and can be deleted from the report page. The share link and the QR code on images hold nine scores, your stances, your priorities and your blind choice, not your answers. The site is hosted on GitHub Pages behind Cloudflare, which adds its own analytics script to record page visits and loading performance. Both may keep access logs under their own policies.')}</p>
 
       <h2>{t('参考文献', 'References')}</h2>
       <ul>{refs.map(([text, href]) => <li><a href={href} rel="noopener">{text}</a></li>)}</ul>

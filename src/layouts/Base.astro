@@ -14,9 +14,11 @@ const nav = [
   ['/method/', t('方法', 'Method')],
 ];
 const fonts = `
-@font-face{font-family:"Bodoni Moda";src:url("${asset('/fonts/bodoni-moda.woff2')}") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}
+@font-face{font-family:"Bodoni Moda";src:url("${asset('/fonts/bodoni-moda.woff2')}") format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-024F}
 @font-face{font-family:"Noto Serif SC";src:url("${asset('/fonts/noto-serif-sc-600.woff2')}") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Hanken Grotesk";src:url("${asset('/fonts/hanken-grotesk.woff2')}") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-00FF}`;
+@font-face{font-family:"Hanken Grotesk";src:url("${asset('/fonts/hanken-grotesk.woff2')}") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0020-007E,U+00A0-024F}
+@font-face{font-family:"Bodoni Latin";src:url("${asset('/fonts/bodoni-moda.woff2')}") format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Hanken Latin";src:url("${asset('/fonts/hanken-grotesk.woff2')}") format("woff2");font-weight:100 900;font-display:swap}`;
 const full = path === '/' ? title : `${title} | NOEMA`;
 const site = Astro.site!;
 ---
@@ -61,7 +63,7 @@ const site = Astro.site!;
     <main id="main"><slot /></main>
     <footer class="foot">
       <div class="wrap small muted">
-        <p class="measure">{t('NOEMA 取自希腊文 νόημα，意为“所思之物”。本站用于自我探索，不是心理诊断，也没有经过真人常模验证。', 'NOEMA comes from the Greek νόημα, “that which is thought”. This site is for self-exploration. It is not a diagnosis and has not been validated on a human sample.')}</p>
+        <p class="measure">{t('NOEMA 取自希腊文 νόημα，意为“所思之物”。', 'NOEMA comes from the Greek νόημα, “that which is thought”.')}</p>
         <p>© 2026 Andyccr</p>
       </div>
     </footer>
