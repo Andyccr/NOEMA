@@ -70,7 +70,7 @@ const refs: [string, string][] = [
       </ul>
 
       <h2>{t('隐私', 'Privacy')}</h2>
-      <p>{t('计算全部在你的浏览器里完成。本站没有账号、没有统计脚本，也不上传答案。记录存在本机，可以在报告页删除。分享链接只包含九个分数和两项立场，不包含答案。网站托管在 GitHub Pages，GitHub 可能按其政策保留访问日志。', 'Everything is computed in your browser. There are no accounts and no analytics, and answers are never uploaded. Records are kept on your device and can be deleted from the report page. A share link holds nine scores and two stances, not your answers. The site is hosted on GitHub Pages, and GitHub may keep access logs under its own policy.')}</p>
+      <p>{t('计算全部在你的浏览器里完成。本站没有账号，也不上传答案。记录存在本机，可以在报告页删除。分享链接只包含九个分数和两项立场，不包含答案。网站托管在 GitHub Pages，域名经过 Cloudflare，后者会在页面中加入自己的访问统计脚本，记录页面访问和加载性能。两家都可能按各自的政策保留访问日志。', 'Everything is computed in your browser. There are no accounts, and answers are never uploaded. Records are kept on your device and can be deleted from the report page. A share link holds nine scores and two stances, not your answers. The site is hosted on GitHub Pages behind Cloudflare, which adds its own analytics script to record page visits and loading performance. Both may keep access logs under their own policies.')}</p>
 
       <h2>{t('参考文献', 'References')}</h2>
       <ul>{refs.map(([text, href]) => <li><a href={href} rel="noopener">{text}</a></li>)}</ul>
